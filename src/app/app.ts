@@ -1,7 +1,9 @@
 import { DOCUMENT } from '@angular/common';
 import { Component, ChangeDetectionStrategy, computed, inject, OnInit, signal } from '@angular/core';
 import { MatIconModule } from '@angular/material/icon';
+import { MatSnackBar } from '@angular/material/snack-bar';
 import { Router, RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
+import { App as CapacitorApp } from '@capacitor/app';
 import { Capacitor } from '@capacitor/core';
 import { AppStoreService } from './app-store.service';
 import { ConfirmModalComponent } from './components/confirm-modal/confirm-modal';
@@ -132,6 +134,13 @@ import { Simulado } from './simulado';
             </button>
           }
 
+          @if (isAndroidOrWeb) {
+            <button (click)="exitApp()" class="flex items-center w-full gap-3 px-4 py-3 min-h-[52px] rounded-2xl text-gray-600 dark:text-gray-300 hover:bg-rose-50 dark:hover:bg-rose-500/10 hover:text-rose-600 dark:hover:text-rose-400 transition-colors group font-medium text-left">
+              <mat-icon class="material-icons group-hover:text-rose-600 dark:group-hover:text-rose-400 transition-colors">exit_to_app</mat-icon>
+              <span>Sair do App</span>
+            </button>
+          }
+
         </nav>
 
         <!-- Sidebar Footer -->
@@ -182,6 +191,20 @@ import { Simulado } from './simulado';
         (confirmed)="confirmResetApp()"
         (cancelled)="showResetModal.set(false)">
       </app-confirm-modal>
+
+      <app-confirm-modal
+        [isOpen]="showExitModal()"
+        title="Sair do App"
+        description="Tem certeza que deseja sair do aplicativo?"
+        confirmText="Sim, sair"
+        cancelText="Cancelar"
+        icon="exit_to_app"
+        iconBgClass="bg-rose-100 dark:bg-rose-500/20"
+        iconTextClass="text-rose-600 dark:text-rose-400"
+        confirmButtonClasses="bg-rose-600 hover:bg-rose-700 shadow-rose-600/30"
+        (confirmed)="confirmExitApp()"
+        (cancelled)="showExitModal.set(false)">
+      </app-confirm-modal>
     }
   `
 })
@@ -192,10 +215,12 @@ export class App implements OnInit {
   leadCaptured = signal(true);
   userPoints = signal<number>(0);
   showResetModal = signal(false);
+  showExitModal = signal(false);
 
   userName = signal<string>('Aluno');
   userInitials = signal<string>('AL');
   isWebPlatform = Capacitor.getPlatform() === 'web';
+  isAndroidOrWeb = Capacitor.getPlatform() !== 'ios';
 
   needsPushPermission = computed(() => {
     if (Capacitor.getPlatform() === 'web') return false;
@@ -210,6 +235,7 @@ export class App implements OnInit {
 
   private document = inject(DOCUMENT);
   private router = inject(Router);
+  private snackBar = inject(MatSnackBar);
   private pushService = inject(PushService);
   private store = inject(AppStoreService);
   isAutoescola = this.store.isAutoescola;
@@ -463,6 +489,29 @@ export class App implements OnInit {
     this.showResetModal.set(false);
     this.closeSidebar();
     this.router.navigate(['/']);
+  }
+
+  exitApp() {
+    this.showExitModal.set(true);
+    this.closeSidebar();
+  }
+
+  async confirmExitApp() {
+    this.showExitModal.set(false);
+    this.closeSidebar();
+
+    if (Capacitor.getPlatform() === 'android') {
+      try {
+        await CapacitorApp.exitApp();
+      } catch (err) {
+        console.error('Erro ao sair do app:', err);
+      }
+    } else {
+      window.close();
+      this.snackBar.open('Para sair pelo navegador, basta fechar esta aba.', 'Fechar', {
+        duration: 4000
+      });
+    }
   }
 
   private updateThemeClass(dark: boolean) {
