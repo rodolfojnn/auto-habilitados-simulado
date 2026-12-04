@@ -122,10 +122,11 @@ import { Simulado } from './simulado';
 
           <p class="px-2 text-xs font-semibold text-gray-400 dark:text-slate-500 uppercase tracking-wider mb-2 mt-4">Configurações</p>
 
-          <button (click)="toggleTheme()" class="flex items-center w-full gap-3 px-4 py-3 min-h-[52px] rounded-2xl text-gray-600 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-slate-800/50 transition-colors group font-medium text-left">
+          <!-- Deixar comentado, futuramente vou reativar, então não excluir o código comentado abaixo -->
+          <!-- <button (click)="toggleTheme()" class="flex items-center w-full gap-3 px-4 py-3 min-h-[52px] rounded-2xl text-gray-600 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-slate-800/50 transition-colors group font-medium text-left">
             <mat-icon class="material-icons group-hover:text-brand-500 dark:group-hover:text-emerald-400 transition-colors">{{ isDark() ? 'light_mode' : 'dark_mode' }}</mat-icon>
             <span>Tema {{ isDark() ? 'Claro' : 'Escuro' }}</span>
-          </button>
+          </button> -->
 
           @if (!isAutoescola()) {
             <button (click)="resetApp()" class="flex items-center w-full gap-3 px-4 py-3 min-h-[52px] rounded-2xl text-rose-600 dark:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-500/10 transition-colors group font-medium text-left mt-2">
