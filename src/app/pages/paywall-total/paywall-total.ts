@@ -3,6 +3,7 @@ import { ActivatedRoute, Router } from '@angular/router';
 import { MatIconModule } from '@angular/material/icon';
 import { MatSnackBar } from '@angular/material/snack-bar';
 import { Capacitor } from '@capacitor/core';
+import { Browser } from '@capacitor/browser';
 import { AppStoreService } from '../../app-store.service';
 import { PurchaseService } from '../../purchase.service';
 import { PaymentProcessingModal } from '../../components/payment-processing-modal/payment-processing-modal';
@@ -34,6 +35,30 @@ import { PaymentProcessingModal } from '../../components/payment-processing-moda
           <p class="mt-3 text-[15px] leading-[1.45] text-[#2c3b34] dark:text-slate-300">
             Desbloqueie o banco completo de questões de prova e esteja mais preparado para o exame teórico do Detran.
           </p>
+
+          <!-- Selo de avaliação na loja -->
+          <button
+            type="button"
+            (click)="openAppStore()"
+            aria-label="4,9 estrelas, 2,1 mil avaliações e mais de 100 mil downloads na Play Store. Abrir na loja de aplicativos"
+            class="mt-3.5 w-full flex items-center gap-3.5 rounded-[16px] bg-white dark:bg-slate-900 border border-slate-200/85 dark:border-white/10 shadow-[0_2px_10px_rgba(15,23,42,0.03)] dark:shadow-none px-4 py-2.5 text-left hover:border-slate-300 dark:hover:border-white/20 active:scale-[0.99] transition-all cursor-pointer"
+          >
+            <span class="text-[27px] font-black leading-none tracking-tight tabular-nums text-[#14221c] dark:text-white shrink-0">
+              4,9
+            </span>
+            <div class="flex flex-col min-w-0">
+              <div class="flex items-center gap-1" aria-hidden="true">
+                @for (star of stars; track star) {
+                  <svg class="w-[14px] h-[14px] shrink-0 text-[#f5b800]" viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round">
+                    <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2" />
+                  </svg>
+                }
+              </div>
+              <p class="mt-1 text-[12px] leading-[1.35] text-[#4b5563] dark:text-slate-300">
+                2,1 mil avaliações · 100 mil+ downloads na Play Store
+              </p>
+            </div>
+          </button>
 
           <!-- Cards de comparação: Gratuito vs Premium -->
           <div class="mt-7 grid grid-cols-2 gap-3 items-stretch">
@@ -313,6 +338,28 @@ export class PaywallTotalComponent implements OnInit, OnDestroy {
     this.purchaseService.dismissProcessingModal();
     if (this.isPaid()) {
       this.handleApprovedNavigation();
+    }
+  }
+
+  async openAppStore() {
+    const platform = Capacitor.getPlatform();
+    const isIos =
+      platform === 'ios' ||
+      (platform !== 'android' && typeof navigator !== 'undefined' && /iPad|iPhone|iPod/.test(navigator.userAgent));
+
+    const url = isIos
+      ? 'https://apps.apple.com/us/app/simulado-cnh-do-brasil/id6805708435'
+      : 'https://play.google.com/store/apps/details?id=br.com.simulado.cnh.brasil';
+
+    if (Capacitor.isNativePlatform()) {
+      try {
+        await Browser.open({ url });
+      } catch (err) {
+        console.log(err);
+        window.open(url, '_blank');
+      }
+    } else {
+      window.open(url, '_blank', 'noopener,noreferrer');
     }
   }
 }

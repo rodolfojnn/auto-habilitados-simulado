@@ -1,6 +1,6 @@
 {
   "name": "simulado-cnh-do-brasil",
-  "version": "5.1",
+  "version": "5.2",
   "scripts": {
     "ng": "ng",
     "dev": "nvm use 22.12 && npx ng serve --port 4256 --open",
