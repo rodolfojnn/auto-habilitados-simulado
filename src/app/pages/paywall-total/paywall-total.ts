@@ -23,8 +23,8 @@ import { PaymentProcessingModal } from '../../components/payment-processing-moda
 
           <!-- Cabeçalho: título e ilustração do alvo -->
           <div class="flex items-start justify-between gap-2">
-            <h1 class="flex-1 min-w-0 text-[25px] sm:text-[28px] leading-[1.12] font-extrabold tracking-tight text-[#14221c] dark:text-white text-balance">
-              Não deixe nenhuma questão te pegar <span class="text-[#079c43] dark:text-emerald-400">de surpresa.</span>
+            <h1 class="flex-1 min-w-0 text-[27px] sm:text-[28px] leading-[1.12] font-extrabold tracking-tight text-[#14221c] dark:text-white text-balance">
+              Libere 100% do <span class="text-[#079c43] dark:text-emerald-400">banco oficial de questões.</span>
             </h1>
 
             <img src="assets/paywall-target-light.png" alt="" aria-hidden="true" class="w-[106px] h-[106px] sm:w-[114px] sm:h-[114px] shrink-0 object-contain drop-shadow-md dark:hidden" />
@@ -123,8 +123,12 @@ import { PaymentProcessingModal } from '../../components/payment-processing-moda
           <!-- Avaliações de alunos -->
           <section class="mt-8">
             <h2 class="text-[21px] sm:text-[22px] font-extrabold tracking-tight text-[#0d2b20] dark:text-white leading-tight">
-              Quem estudou, recomenda.
+              Quem comprou, recomenda.
             </h2>
+
+            <p class="mt-3 text-[15px] leading-[1.45] text-[#2c3b34] dark:text-slate-300">
+              Veja todas as avaliações dos usuários na Play Store e na App Store. Separamos algumas:
+            </p>
 
             <div class="mt-3.5 flex flex-col gap-3">
               @for (review of reviews; track review.name) {
@@ -174,7 +178,7 @@ import { PaymentProcessingModal } from '../../components/payment-processing-moda
             (click)="continuarGratuito()"
             class="mt-1.5 min-h-[44px] px-4 py-2 flex items-center justify-center text-[15px] font-bold text-[#057335] dark:text-emerald-400 hover:text-[#045a29] underline underline-offset-4 decoration-2 transition-colors cursor-pointer"
           >
-            Continuar com acesso limitado
+            Continuar com acesso gratuito
           </button>
 
           <div class="mt-0.5 flex items-center justify-center gap-1.5 text-center text-[12px] text-[#22332b] dark:text-slate-300">
@@ -223,16 +227,24 @@ export class PaywallTotalComponent implements OnInit, OnDestroy {
   readonly stars = [1, 2, 3, 4, 5];
   readonly reviews = [
     {
-      name: 'Pedro Lemos',
-      text: 'Excelente, prático e rápido. As explicações das respostas ajudaram muito. Passei na prova!'
+      name: 'Fabio Souza',
+      text: 'Fiquei surpreendido! Muito bom. Também tem multiplayer onde você disputa com outra pessoa, isso ajuda a pessoa a ser mais ligeira e focar, dando uma competição saudável. Estão de parabéns!'
     },
     {
-      name: 'Maria Cecília',
-      text: 'Sem anúncios ficou bem melhor, consegui focar nos estudos e fui aprovada no Detran.'
+      name: 'Sara',
+      text: 'Adorei o aplicativo, consegui responder todas as perguntas da prova graças a ele, as questões são bem parecidas com as da prova e não tem anúncio atrapalhando, oque facilita bastante. Super recomendo'
     },
     {
-      name: 'Paulo S',
-      text: 'O único app que usei que realmente explica as questões. Vale muito a pena o Premium!'
+      name: 'Anna Júlia Nunes',
+      text: 'Não sou de avaliar mas esse app ME FEZ PASSAR NA PROVA!! Com apenas 2 erros e terminando em 3 minutos. Obrigada pela iniciativa, estão de parabéns.'
+    },
+    {
+      name: 'Rodolfo Nogueira',
+      text: 'SÉRIO, ESSE APP SALVOU A MINHA PROVA! Parecia que eu estava fazendo os simulados do celular na hora do exame, de tão parecidas que eram as questões! O sistema de explicar o você errou ajuda demais a fixar a matéria. Estudei só por aqui por indicação de amigos e passei de primeira. Ainda por cima tem como jogar com outras pessoas multiplayer'
+    },
+    {
+      name: 'Jenifer',
+      text: 'Muito perfeito. Vale muito, estudei por aqui e todas questões da prova eu já tinha visto aqui, idênticas! Perfeito nota mil! Podem comprar e usar muito! Recomendo fazer vários para conhecer várias questões da prova, já que aparecem perguntas aleatórias daqui. Foi isso que fiz. Gabaritei.'
     }
   ];
 
