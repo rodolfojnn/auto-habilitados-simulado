@@ -9,6 +9,7 @@ import { AppStoreService } from '../../app-store.service';
 import { PurchaseService } from '../../purchase.service';
 import { SupportModal } from '../../components/support-modal/support-modal';
 import { PaymentProcessingModal } from '../../components/payment-processing-modal/payment-processing-modal';
+import { PaywallTotalComponent } from '../paywall-total/paywall-total';
 
 interface RawAnswer {
   text: string;
@@ -42,9 +43,16 @@ interface GameFloatingPoint {
 @Component({
   selector: 'app-duel',
   standalone: true,
-  imports: [MatIconModule, DecimalPipe, SupportModal, PaymentProcessingModal],
+  imports: [MatIconModule, DecimalPipe, SupportModal, PaymentProcessingModal, PaywallTotalComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
+    @if (shouldRenderPaywallTotal()) {
+      <app-paywall-total
+        [destino]="'duelo'"
+        [embedded]="true"
+        (continued)="showPaywallTotal.set(false)"
+      />
+    } @else {
     <div class="min-h-full bg-slate-50 dark:bg-[#020617] text-slate-900 dark:text-white font-sans selection:bg-indigo-500/30 overflow-hidden relative">
       @if (shouldShowPaywall()) {
         <!-- TELA DE PAGAMENTO / VENDA EXCLUSIVA PARA ALUNOS DE AUTOESCOLA -->
@@ -579,6 +587,7 @@ interface GameFloatingPoint {
         (closed)="purchaseService.dismissProcessingModal()"
       />
     </div>
+    }
   `,
   styles: [`
     :host { display: block; height: 100%; }
@@ -708,6 +717,8 @@ export class DuelComponent implements OnInit, OnDestroy {
     return platform === 'android' || platform === 'web';
   });
   shouldShowPaywall = computed(() => this.isAutoescola() && this.isAndroid() && !this.isPaid());
+  showPaywallTotal = signal<boolean>(false);
+  shouldRenderPaywallTotal = computed(() => this.showPaywallTotal() && this.chatVisibility.shouldShowPaywallTotal());
   showSupportModal = signal<boolean>(false);
 
   isStarted = signal<boolean>(false);
@@ -793,6 +804,10 @@ export class DuelComponent implements OnInit, OnDestroy {
   rivalPointsFormatted = computed(() => this.rivalPoints().toString());
 
   ngOnInit() {
+    if (this.chatVisibility.shouldShowPaywallTotal()) {
+      const hasBypass = this.chatVisibility.consumePaywallTotalBypass('duelo');
+      this.showPaywallTotal.set(!hasBypass);
+    }
     this.checkLeadStatus();
   }
 
@@ -958,7 +973,7 @@ export class DuelComponent implements OnInit, OnDestroy {
   }
 
   startDuel() {
-    if (this.shouldShowPaywall()) {
+    if (this.shouldShowPaywall() || this.shouldRenderPaywallTotal()) {
       return;
     }
     this.isStarted.set(true);

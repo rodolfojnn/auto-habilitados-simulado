@@ -8,5 +8,6 @@ export const routes: Routes = [
   { path: 'duelo', loadComponent: () => import('./pages/duel/duel').then(m => m.DuelComponent) },
   { path: 'iframe-container', loadComponent: () => import('./pages/iframe-container/iframe-container').then(m => m.IframeContainerPage) },
   { path: 'paywall-suporte', loadComponent: () => import('./pages/paywall-suporte/paywall-suporte').then(m => m.PaywallSuporteComponent) },
+  { path: 'paywall-total', loadComponent: () => import('./pages/paywall-total/paywall-total').then(m => m.PaywallTotalComponent) },
   { path: '**', redirectTo: '' }
 ];

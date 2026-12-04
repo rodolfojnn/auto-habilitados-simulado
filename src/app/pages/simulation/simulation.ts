@@ -10,6 +10,7 @@ import { PurchaseService } from '../../purchase.service';
 import { SupportModal } from '../../components/support-modal/support-modal';
 import { PaymentProcessingModal } from '../../components/payment-processing-modal/payment-processing-modal';
 import { InAppReviewManager } from '../../in-app-review';
+import { PaywallTotalComponent } from '../paywall-total/paywall-total';
 
 interface Answer {
   text: string;
@@ -55,7 +56,7 @@ interface FloatingPoint {
 @Component({
   selector: 'app-simulation',
   standalone: true,
-  imports: [MatIconModule, SupportModal, PaymentProcessingModal],
+  imports: [MatIconModule, SupportModal, PaymentProcessingModal, PaywallTotalComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     @if (shouldShowPaywall()) {
@@ -177,6 +178,12 @@ interface FloatingPoint {
         </div> -->
 
       </div>
+    } @else if (shouldRenderPaywallTotal()) {
+      <app-paywall-total
+        [destino]="'simulado'"
+        [embedded]="true"
+        (continued)="showPaywallTotal.set(false)"
+      />
     } @else if (!isStarted() && !isFinished()) {
       <div class="px-5 pt-6 pb-24 max-w-2xl mx-auto min-h-full flex flex-col">
 
@@ -812,6 +819,7 @@ interface FloatingPoint {
     />
   `,
   styles: [`
+    :host { display: block; height: 100%; }
     .animate-fade-in { animation: fadeIn 0.4s ease-out; }
     .animate-slide-up { animation: slideUp 0.4s cubic-bezier(0.16, 1, 0.3, 1); }
     .animate-float-up { animation: floatUp 1s ease-out forwards; }
@@ -895,6 +903,8 @@ export class SimulationComponent implements OnInit, OnDestroy {
     return platform === 'android' || platform === 'web';
   });
   shouldShowPaywall = computed(() => this.isAutoescola() && this.isAndroid() && !this.isPaid());
+  showPaywallTotal = signal<boolean>(false);
+  shouldRenderPaywallTotal = computed(() => this.showPaywallTotal() && this.chatVisibility.shouldShowPaywallTotal());
   public purchaseService = inject(PurchaseService);
   private snackBar = inject(MatSnackBar);
 
@@ -973,6 +983,11 @@ export class SimulationComponent implements OnInit, OnDestroy {
       //   'Direção Defensiva': { correct: 7, incorrect: 2 },
       // });
       // return;
+    }
+
+    if (this.chatVisibility.shouldShowPaywallTotal()) {
+      const hasBypass = this.chatVisibility.consumePaywallTotalBypass('simulado');
+      this.showPaywallTotal.set(!hasBypass);
     }
 
     this.prepareQuestions();

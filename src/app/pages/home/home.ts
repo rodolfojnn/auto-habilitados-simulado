@@ -1,5 +1,5 @@
 import { Component, ChangeDetectionStrategy, signal, OnInit, inject } from '@angular/core';
-import { RouterLink } from '@angular/router';
+import { Router, RouterLink } from '@angular/router';
 import { MatIconModule } from '@angular/material/icon';
 import { MatSnackBar } from '@angular/material/snack-bar';
 import { Capacitor } from '@capacitor/core';
@@ -96,7 +96,7 @@ const TIPS = [
       <section class="flex flex-col gap-4">
 
         <!-- Main Action: Iniciar Simulado -->
-        <a routerLink="/simulado"
+        <a routerLink="/simulado" (click)="openGame($event, 'simulado')"
           class="w-full bg-white dark:bg-slate-800 px-4 py-2 rounded-3xl flex items-center gap-4 shadow-md group transition-all duration-300 active:scale-[0.98] active:translate-y-1 cursor-pointer border-b-[4px] border border-gray-100 dark:border-white/5 border-b-gray-200 dark:border-b-white/10 hover:border-b-[2px] hover:translate-y-[1px]">
           <div class="w-14 h-14 flex-shrink-0 bg-rose-50 dark:bg-rose-500/20 rounded-2xl flex items-center justify-center text-rose-600 dark:text-rose-400 border border-rose-100 dark:border-rose-500/30">
              <mat-icon class="material-icons !text-3xl !leading-none !w-8 !h-8">play_circle</mat-icon>
@@ -113,7 +113,7 @@ const TIPS = [
         <!-- Multiplayer e Meu Histórico em 2 colunas -->
         <div class="grid grid-cols-2 gap-3">
           <!-- Duelo / Multiplayer -->
-          <a routerLink="/duelo"
+          <a routerLink="/duelo" (click)="openGame($event, 'duelo')"
             class="flex flex-col items-center justify-center text-center rounded-3xl bg-gradient-to-br from-white to-violet-50/90 dark:from-slate-800 dark:to-violet-950/30 border border-violet-100 dark:border-violet-500/20 border-b-[4px] border-b-violet-200/80 dark:border-b-violet-500/30 px-3 py-4 shadow-md transition-all duration-300 active:scale-[0.98] active:translate-y-1 hover:border-b-[2px] hover:translate-y-[1px] cursor-pointer">
             <div class="w-12 h-12 rounded-2xl bg-violet-100/80 dark:bg-violet-500/20 border border-violet-200/70 dark:border-violet-500/30 flex items-center justify-center text-violet-600 dark:text-violet-400 mb-2.5">
               <mat-icon class="material-icons !text-[26px] !leading-none !w-7 !h-7">sports_esports</mat-icon>
@@ -312,11 +312,19 @@ export class HomeComponent implements OnInit {
   private purchaseService = inject(PurchaseService);
   private snackBar = inject(MatSnackBar);
   private store = inject(AppStoreService);
+  private router = inject(Router);
   isAutoescola = this.store.isAutoescola;
 
   ngOnInit() {
     const randomIndex = Math.floor(Math.random() * TIPS.length);
     this.currentTip.set(TIPS[randomIndex]);
+  }
+
+  openGame(event: Event, destino: 'simulado' | 'duelo') {
+    if (this.store.shouldShowPaywallTotal()) {
+      event.preventDefault();
+      this.router.navigate(['/paywall-total'], { queryParams: { destino } });
+    }
   }
 
   private isIosDevice(): boolean {

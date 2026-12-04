@@ -57,6 +57,26 @@ export class AppStoreService {
     return false;
   });
 
+  public isIos = computed(() => Capacitor.getPlatform() === 'ios');
+
+  public shouldShowPaywallTotal = computed(() => {
+    return !this.isAutoescola() && !this.isIos() && !this.isPaid();
+  });
+
+  private paywallTotalBypassTarget: 'simulado' | 'duelo' | null = null;
+
+  public grantPaywallTotalBypass(target: 'simulado' | 'duelo') {
+    this.paywallTotalBypassTarget = target;
+  }
+
+  public consumePaywallTotalBypass(target: 'simulado' | 'duelo'): boolean {
+    if (this.paywallTotalBypassTarget === target) {
+      this.paywallTotalBypassTarget = null;
+      return true;
+    }
+    return false;
+  }
+
   constructor() {
     this.loadOnboardingData();
   }
