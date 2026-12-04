@@ -174,9 +174,9 @@ import { Simulado } from './simulado';
 
       <!-- Deixar o chat oculto por enquanto, futuramente vamos ativar, então não excluir o comentário abaixo -->
       <!-- <app-chat></app-chat> -->
-      @if (!isAutoescola()) {
+      <!-- @if (!isAutoescola()) {
         <app-chatbot></app-chatbot>
-      }
+      } -->
 
       <app-confirm-modal
         [isOpen]="showResetModal()"
