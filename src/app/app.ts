@@ -1,5 +1,5 @@
 import { DOCUMENT } from '@angular/common';
-import { Component, ChangeDetectionStrategy, computed, inject, OnInit, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, inject, OnInit, signal } from '@angular/core';
 import { MatIconModule } from '@angular/material/icon';
 import { MatSnackBar } from '@angular/material/snack-bar';
 import { Router, RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
@@ -10,16 +10,15 @@ import { ConfirmModalComponent } from './components/confirm-modal/confirm-modal'
 import { EnablePushComponent } from './components/enable-push/enable-push';
 import { LeadCaptureComponent } from './components/lead-capture/lead-capture';
 import { OnboardingComponent } from './pages/onboarding/onboarding';
-import { PushService } from './push.service';
-import { ChatbotComponent } from './components/chatbot/chatbot.component';
 import { PurchaseService } from './purchase.service';
+import { PushService } from './push.service';
 import { Simulado } from './simulado';
 
 @Component({
   changeDetection: ChangeDetectionStrategy.OnPush,
   selector: 'app-root',
   standalone: true,
-  imports: [RouterOutlet, RouterLink, RouterLinkActive, MatIconModule, ConfirmModalComponent, LeadCaptureComponent, OnboardingComponent, EnablePushComponent, ChatbotComponent],
+  imports: [RouterOutlet, RouterLink, RouterLinkActive, MatIconModule, ConfirmModalComponent, LeadCaptureComponent, OnboardingComponent, EnablePushComponent],
   template: `
     @if (!onboardingCompleted()) {
       <div class="fixed inset-0 z-[100] bg-gray-50 dark:bg-slate-900 overflow-y-auto">
