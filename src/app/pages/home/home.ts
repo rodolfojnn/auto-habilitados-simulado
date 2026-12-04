@@ -215,14 +215,13 @@ const TIPS = [
       </section>
 
       <!-- Card de apoio -->
-      @if (!isAutoescola()) {
+      <!-- Deixar o código comentado abaixo, não remover -->
+      <!-- @if (!isAutoescola()) {
         <div class="relative flex flex-col gap-4 w-full rounded-3xl border border-indigo-100/50 bg-gradient-to-br from-indigo-50 to-blue-50/50 dark:from-indigo-900/20 dark:to-blue-900/10 p-5 shadow-sm">
           <div class="flex items-start gap-4">
-            <!-- Ícone -->
             <div class="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-indigo-600 shadow-inner">
               <mat-icon class="material-icons !text-white !text-2xl !w-6 !h-6 !leading-none flex items-center justify-center shrink-0" style="color: white;">favorite</mat-icon>
             </div>
-            <!-- Texto -->
             <div class="min-w-0 flex-1">
               <h2 class="text-base font-bold leading-tight text-slate-900 dark:text-white text-balance">
                 Apoie nosso projeto!
@@ -232,8 +231,6 @@ const TIPS = [
               </p>
             </div>
           </div>
-
-          <!-- Botões -->
           <div class="grid gap-3 mt-1" [class.grid-cols-2]="isAndroidOrWeb" [class.grid-cols-1]="!isAndroidOrWeb">
             <button
               type="button"
@@ -243,7 +240,6 @@ const TIPS = [
               <mat-icon class="material-icons !text-lg !w-5 !h-5 !leading-none flex items-center justify-center shrink-0">star</mat-icon>
               <span>Avaliar</span>
             </button>
-
             @if (isAndroidOrWeb) {
               <button
                 type="button"
@@ -256,7 +252,7 @@ const TIPS = [
             }
           </div>
         </div>
-      }
+      } -->
 
       <!-- Quick Tips Card -->
       <section class="bg-brand-50 dark:bg-slate-800 border border-brand-100 dark:border-white/5 p-5 rounded-3xl relative overflow-hidden mt-2 shadow-sm dark:shadow-lg">
