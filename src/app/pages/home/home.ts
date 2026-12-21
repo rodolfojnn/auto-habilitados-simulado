@@ -1,319 +1,410 @@
-import { Component, ChangeDetectionStrategy, signal, OnInit, inject } from '@angular/core';
+import { Component, ChangeDetectionStrategy, signal, computed, OnInit, inject } from '@angular/core';
 import { Router, RouterLink } from '@angular/router';
 import { MatIconModule } from '@angular/material/icon';
-import { MatSnackBar } from '@angular/material/snack-bar';
 import { Capacitor } from '@capacitor/core';
 import { Browser } from '@capacitor/browser';
-import { PurchaseService } from '../../purchase.service';
 import { AppStoreService } from '../../app-store.service';
 
-const TIPS = [
-  "Ajuste o banco, os retrovisores e coloque o cinto de segurança antes de ligar o veículo.",
-  "Verifique se as portas estão bem fechadas antes de iniciar o percurso.",
-  "Sempre sinalize com a seta antes de sair com o carro ou realizar qualquer manobra.",
-  "Engate a primeira marcha e abaixe o freio de mão completamente antes de arrancar.",
-  "Cuidado para o carro não voltar ao arrancar em aclives (subidas).",
-  "Não desengrene o veículo (deixar em ponto morto) com ele em movimento.",
-  "Atenção constante aos espelhos retrovisores durante todo o percurso.",
-  "Respeite rigorosamente os limites de velocidade da via.",
-  "Para a baliza, use os pontos de referência que você aprendeu nas aulas.",
-  "Na baliza, é permitido ajustar o volante com o veículo parado, mas faça os movimentos com suavidade.",
-  "Atenção ao tempo limite para a realização da baliza (se houver no seu estado).",
-  "Sinalize com antecedência ao se aproximar do local da baliza.",
-  "Ao finalizar a baliza, siga o procedimento orientado pelo examinador, normalmente acionando o freio de mão e deixando o veículo em segurança.",
-  "Lembre-se de olhar para trás e usar os retrovisores ao dar marcha a ré.",
-  "Mantenha as duas mãos no volante, exceto ao mudar de marcha ou acionar equipamentos.",
-  "Não apoie o pé no pedal da embreagem enquanto estiver dirigindo.",
-  "Evite movimentos bruscos e frenagens fortes.",
-  "Demonstre domínio dos pedais, sincronizando embreagem e acelerador.",
-  "Pare completamente o veículo nas placas de 'Pare'. Dar apenas uma 'paradinha' reprova!",
-  "Dê a preferência aos pedestres nas faixas de travessia.",
-  "Atenção aos cruzamentos não sinalizados: a preferência é de quem vem pela direita.",
-  "Ao parar junto à calçada, deixe o veículo alinhado e a uma distância segura do meio-fio.",
-  "Não atinja ou suba no meio-fio (guia da calçada) durante as manobras.",
-  "Ao fazer curvas, reduza a velocidade e engate a marcha adequada.",
-  "Mantenha uma distância de seguimento segura do veículo à frente.",
-  "Mantenha a calma e a concentração durante o exame. Controle o nervosismo para evitar erros por distração.",
-  "Não deixe o motor morrer. Se acontecer, mantenha a calma, coloque em ponto morto e ligue novamente.",
-  "Não transite na contramão de direção, mesmo que por um pequeno trecho.",
-  "Obedeça às orientações do examinador sem desrespeitar as leis e sinalizações de trânsito.",
-  "Atenção redobrada em cruzamentos com linha férrea (pare, olhe e escute).",
-  "Use o freio de modo suave e progressivo.",
-  "Na saída da baliza, observe o trânsito nos retrovisores e dê a seta.",
-  "Evite cruzar excessivamente os braços ao virar o volante, mantendo sempre o controle da direção.",
-  "Na ausência de orientação do examinador, siga a sinalização da via e prossiga com segurança.",
-  "Não tente adivinhar o percurso, ouça atentamente o examinador.",
-  "Em caso de chuva, ligue os limpadores de para-brisa.",
-  "Evite usar farol alto no perímetro urbano, especialmente quando houver outros veículos à frente ou no sentido contrário.",
-  "Cuidado para não usar a buzina sem necessidade.",
-  "Mantenha o controle da direção em linha reta, sem 'costurar' na via.",
-  "Em ladeiras, procure arrancar com controle para evitar que o veículo recue excessivamente.",
-  "Não avance o sinal vermelho do semáforo sob nenhuma circunstância.",
-  "Respeite a faixa contínua, evitando ultrapassagens e mudanças de faixa proibidas pela sinalização.",
-  "A marcha a ré deve ser utilizada apenas em manobras e deslocamentos curtos.",
-  "Use calçados adequados e que fiquem firmes nos pés (sandálias abertas são proibidas).",
-  "Não desengate o veículo em declives (não ande na 'banguela').",
-  "Dirija com atenção, tranquilidade e controle do veículo durante todo o exame.",
-  "Evite deixar o motor apagar durante as manobras e deslocamentos.",
-  "Lembre-se: errar uma manobra não significa reprovação automática, se não for eliminatória. Continue concentrado!",
-  "Antes de abrir a porta para sair do veículo, verifique o trânsito e ciclistas pelos retrovisores.",
-  "Respeite a preferência de veículos já circulando em rotatórias.",
-  "Reduza a velocidade ao se aproximar de escolas, faixas de pedestres e áreas movimentadas.",
-  "Evite conversar desnecessariamente durante a prova para manter a concentração.",
+interface OtherAppItem {
+  name: string;
+  subtitle: string;
+  logo: string;
+  android: string;
+  ios: string;
+  iconBg: string;
+}
+
+interface SimulationResult {
+  score: number;
+  approved: boolean;
+}
+
+interface OnboardingAnswers {
+  simulations?: SimulationResult[];
+}
+
+const OTHER_APPS: OtherAppItem[] = [
+  {
+    name: 'Dirigir Agora',
+    subtitle: 'Veja preços de aulas práticas',
+    logo: 'assets/loja/dirigir-loja.webp',
+    android: 'https://play.google.com/store/apps/details?id=br.com.dirigiragora',
+    ios: 'https://apps.apple.com/br/app/dirigir-agora-cnh-do-brasil/id6801734923',
+    iconBg: 'bg-black'
+  },
+  {
+    name: 'Psicotécnico',
+    subtitle: 'Treine o exame psicológico',
+    logo: 'assets/loja/psicotecnico-loja.webp',
+    android: 'https://play.google.com/store/apps/details?id=br.com.psicotecnico.cnh.brasil',
+    ios: 'https://apps.apple.com/br/app/psicotecnico-cnh-do-brasil/id6837783549',
+    iconBg: 'bg-white border border-slate-200 dark:border-white/10'
+  },
+  {
+    name: 'Exame Prático',
+    subtitle: 'Treine a prova de direção',
+    logo: 'assets/loja/exame-pratico-loja.webp',
+    android: 'https://play.google.com/store/apps/details?id=br.com.examepratico.app',
+    ios: 'https://apps.apple.com/br/app/exame-pratico-cnh-do-brasil/id6835520583',
+    iconBg: 'bg-[#121619]'
+  }
 ];
 
 @Component({
   selector: 'app-home',
-  standalone: true,
   imports: [RouterLink, MatIconModule],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
-    <div class="px-6 py-6 max-w-lg mx-auto w-full flex flex-col gap-6 font-sans">
+    <div class="min-h-full bg-[#f4f7f8] dark:bg-slate-950 font-sans">
+      <div class="px-4 sm:px-5 pt-4 pb-8 max-w-lg mx-auto w-full flex flex-col gap-3.5">
 
-      <!-- User Greeting / Hero -->
-      <!-- <header class="flex flex-col gap-1">
-        <p class="text-[10px] uppercase tracking-widest text-brand-600 dark:text-slate-400 font-bold">Bem-vindo(a) de volta!</p>
-        <h1 class="text-2xl font-bold text-gray-900 dark:text-white">Pronto para a sua CNH?</h1>
-        <p class="text-gray-600 dark:text-slate-400 text-sm">Pratique e melhore suas chances na prova prática.</p>
-      </header> -->
-
-      <header>
-        <img
-          style="max-height: 55px"
-          src="assets/logo-simulado-light-side.png"
-          alt="Simulado CNH do Brasil"
-          class="w-full h-full object-contain drop-shadow-md dark:hidden"
-        />
-        <img
-          style="max-height: 55px"
-          src="assets/logo-simulado-dark-side.png"
-          alt="Simulado CNH do Brasil"
-          class="hidden dark:block w-full h-full object-contain drop-shadow-md"
-        />
-      </header>
-
-      <!-- Secondary Actions Grid -->
-      <section class="flex flex-col gap-4">
-
-        <!-- Main Action: Iniciar Simulado -->
-        <a routerLink="/simulado" (click)="openGame($event, 'simulado')"
-          class="w-full bg-white dark:bg-slate-800 px-4 py-2 rounded-3xl flex items-center gap-4 shadow-md group transition-all duration-300 active:scale-[0.98] active:translate-y-1 cursor-pointer border-b-[4px] border border-gray-100 dark:border-white/5 border-b-gray-200 dark:border-b-white/10 hover:border-b-[2px] hover:translate-y-[1px]">
-          <div class="w-14 h-14 flex-shrink-0 bg-rose-50 dark:bg-rose-500/20 rounded-2xl flex items-center justify-center text-rose-600 dark:text-rose-400 border border-rose-100 dark:border-rose-500/30">
-             <mat-icon class="material-icons !text-3xl !leading-none !w-8 !h-8">play_circle</mat-icon>
+        <!-- Header -->
+        <header class="flex items-center gap-3 px-0.5 pb-1">
+          <div class="shrink-0 h-10 flex items-center">
+            <img
+              src="assets/logo-simulado-light-side.png"
+              alt="CNH do Brasil Simulado"
+              class="h-9 w-auto object-contain dark:hidden"
+            />
+            <img
+              src="assets/logo-simulado-dark-side.png"
+              alt="CNH do Brasil Simulado"
+              class="hidden dark:block h-9 w-auto object-contain"
+            />
           </div>
-          <div class="flex flex-col flex-1">
-            <h3 class="font-bold text-gray-900 dark:text-white text-lg">Iniciar Simulado</h3>
-            <p class="text-[10px] uppercase font-bold text-gray-500 dark:text-slate-400 tracking-wider">Questões Oficiais</p>
+
+          <div class="w-px h-9 bg-slate-300 dark:bg-slate-700 shrink-0"></div>
+
+          <div class="min-w-0 flex flex-col">
+            <h1 class="text-[17px] font-extrabold text-slate-900 dark:text-white leading-tight truncate">
+              Simulado Oficial de Prova
+            </h1>
+            <p class="text-[12.5px] font-medium text-slate-600 dark:text-slate-400 leading-tight mt-0.5 truncate">
+              Preparação para a prova teórica
+            </p>
           </div>
-          <div class="w-10 h-10 bg-gray-50 dark:bg-white/5 rounded-full flex items-center justify-center text-gray-400 dark:text-gray-500">
-            <mat-icon class="material-icons !text-xl !leading-none !w-5 !h-5">chevron_right</mat-icon>
+        </header>
+
+        <!-- Hero Card: Simulado Oficial de Prova -->
+        <section
+          class="relative overflow-hidden rounded-[26px] border border-emerald-200/70 dark:border-emerald-500/20 shadow-[0_6px_24px_rgba(16,185,129,0.08)] dark:shadow-none px-5 pt-5 pb-5 bg-gradient-to-br from-white via-[#f3fcf6] to-[#c9f0d6] dark:from-slate-900 dark:via-emerald-950/60 dark:to-emerald-900/40"
+        >
+          <!-- Soft Radial Glow -->
+          <div class="pointer-events-none absolute -top-10 -right-10 w-56 h-56 rounded-full bg-emerald-300/35 dark:bg-emerald-500/15 blur-2xl"></div>
+
+          <!-- Decorative CNH Card Illustration -->
+          <div
+            aria-hidden="true"
+            class="pointer-events-none absolute top-11 -right-4 w-[148px] h-[98px] rounded-[18px] bg-white/75 dark:bg-emerald-950/60 border-[5px] border-[#52d17a] dark:border-emerald-400/70 shadow-lg shadow-emerald-500/10 rotate-[-6deg] flex items-center gap-3 px-3.5"
+          >
+            <div class="flex flex-col items-center justify-center shrink-0">
+              <div class="w-6 h-6 rounded-full bg-[#52d17a] dark:bg-emerald-400/80 mb-1"></div>
+              <div class="w-10 h-5 rounded-t-full bg-[#52d17a] dark:bg-emerald-400/80"></div>
+            </div>
+            <div class="flex-1 flex flex-col gap-2.5 pr-2">
+              <div class="h-2.5 rounded-full bg-[#52d17a] dark:bg-emerald-400/80 w-full"></div>
+              <div class="h-2.5 rounded-full bg-[#72dc93] dark:bg-emerald-400/60 w-5/6"></div>
+              <div class="h-2.5 rounded-full bg-[#92e6ac] dark:bg-emerald-400/40 w-4/5"></div>
+            </div>
+          </div>
+
+          <div class="relative z-10 flex flex-col">
+            <!-- Badge -->
+            <span class="self-start inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#e3f7ea] dark:bg-emerald-500/20 text-[#0d5f2c] dark:text-emerald-300 text-[11px] font-extrabold uppercase tracking-wider">
+              <mat-icon class="material-icons !text-[15px] !w-[15px] !h-[15px] !leading-none text-[#087f35] dark:text-emerald-400">check_circle</mat-icon>
+              <span>Prova teórica</span>
+            </span>
+
+            <!-- Headline -->
+            <h2 class="mt-3.5 text-[28px] sm:text-[30px] leading-[1.08] font-black tracking-tight text-slate-950 dark:text-white max-w-[68%]">
+              Simulado Oficial de Prova
+            </h2>
+
+            <!-- Description -->
+            <p class="mt-2.5 text-[14.5px] leading-[1.35] font-medium text-slate-700 dark:text-slate-200 max-w-[66%]">
+              Treine com questões da prova teórica e acompanhe sua evolução.
+            </p>
+
+            <!-- Primary CTA -->
+            <a
+              routerLink="/simulado"
+              (click)="openGame($event, 'simulado')"
+              class="mt-5 w-full h-[58px] px-4 rounded-2xl bg-[#007a2f] hover:bg-[#006627] active:scale-[0.985] text-white shadow-lg shadow-emerald-900/20 transition-all flex items-center justify-between gap-3 no-underline cursor-pointer"
+            >
+              <span class="w-9 h-9 rounded-full bg-white text-[#007a2f] flex items-center justify-center shrink-0 shadow-sm">
+                <mat-icon class="material-icons !text-[24px] !w-6 !h-6 !leading-none translate-x-[1px]">play_arrow</mat-icon>
+              </span>
+
+              <span class="flex-1 text-center text-[19px] font-extrabold tracking-tight">
+                Iniciar simulado
+              </span>
+
+              <mat-icon class="material-icons !text-[26px] !w-7 !h-7 !leading-none text-white/95 shrink-0">chevron_right</mat-icon>
+            </a>
+          </div>
+        </section>
+
+        <!-- Progress Card: Seu Desempenho Geral -->
+        <a
+          routerLink="/historico"
+          class="bg-white dark:bg-slate-900 rounded-[22px] border border-slate-200/75 dark:border-white/5 shadow-[0_4px_16px_rgba(15,23,42,0.04)] dark:shadow-none px-4 py-3.5 flex flex-col gap-2.5 no-underline transition-all active:scale-[0.99] cursor-pointer"
+        >
+          <div class="flex items-center justify-between gap-2">
+            <div class="flex items-center gap-1.5 min-w-0">
+              <mat-icon class="material-icons !text-[17px] !w-[17px] !h-[17px] !leading-none text-slate-600 dark:text-slate-400 shrink-0">schedule</mat-icon>
+              <span class="text-[13.5px] font-extrabold text-slate-900 dark:text-white truncate">
+                Seu Desempenho Geral
+              </span>
+            </div>
+            <span class="text-[13px] font-semibold text-slate-700 dark:text-slate-300 tabular-nums shrink-0">
+              {{ completedCount() }}/{{ goalSimulations }} simulados • {{ goalProgressPercent() }}%
+            </span>
+          </div>
+
+          <div class="w-full h-2.5 rounded-full bg-slate-100 dark:bg-slate-800 overflow-hidden">
+            <div
+              class="h-full rounded-full bg-[#087f35] dark:bg-emerald-500 transition-all duration-500"
+              [style.width.%]="goalProgressPercent()"
+            ></div>
+          </div>
+
+          <div class="flex items-center justify-between gap-2 text-[12.5px]">
+            <span class="font-medium text-slate-700 dark:text-slate-300">
+              {{ statusSummaryText() }}
+            </span>
+            <span class="font-bold text-[#087f35] dark:text-emerald-400 tabular-nums shrink-0">
+              @if (completedCount() === 0) {
+                Média: —
+              } @else {
+                Média: {{ averagePercent() }}%
+              }
+            </span>
           </div>
         </a>
 
-        <!-- Multiplayer e Meu Histórico em 2 colunas -->
-        <div class="grid grid-cols-2 gap-3">
-          <!-- Duelo / Multiplayer -->
-          <a routerLink="/duelo" (click)="openGame($event, 'duelo')"
-            class="flex flex-col items-center justify-center text-center rounded-3xl bg-gradient-to-br from-white to-violet-50/90 dark:from-slate-800 dark:to-violet-950/30 border border-violet-100 dark:border-violet-500/20 border-b-[4px] border-b-violet-200/80 dark:border-b-violet-500/30 px-3 py-4 shadow-md transition-all duration-300 active:scale-[0.98] active:translate-y-1 hover:border-b-[2px] hover:translate-y-[1px] cursor-pointer">
-            <div class="w-12 h-12 rounded-2xl bg-violet-100/80 dark:bg-violet-500/20 border border-violet-200/70 dark:border-violet-500/30 flex items-center justify-center text-violet-600 dark:text-violet-400 mb-2.5">
-              <mat-icon class="material-icons !text-[26px] !leading-none !w-7 !h-7">sports_esports</mat-icon>
+        <!-- Quick Actions (one per row) -->
+        <div class="flex flex-col gap-3">
+          <!-- Multiplayer -->
+          <a
+            routerLink="/duelo"
+            (click)="openGame($event, 'duelo')"
+            class="bg-white dark:bg-slate-900 rounded-[22px] border border-slate-200/75 dark:border-white/5 shadow-[0_4px_16px_rgba(15,23,42,0.04)] dark:shadow-none px-4 py-3.5 flex items-center gap-3.5 transition-all active:scale-[0.985] no-underline cursor-pointer"
+          >
+            <div class="w-12 h-12 rounded-2xl bg-[#efe6fe] dark:bg-violet-500/20 text-[#7c2ae8] dark:text-violet-400 flex items-center justify-center shrink-0">
+              <mat-icon class="material-icons !text-[26px] !w-[26px] !h-[26px] !leading-none">sports_esports</mat-icon>
             </div>
-            <h3 class="font-bold text-gray-900 dark:text-white text-base leading-tight">Multiplayer</h3>
-            <p class="text-xs text-gray-500 dark:text-slate-400 mt-1 leading-tight">Desafie outro aluno</p>
+            <div class="flex-1 min-w-0">
+              <h3 class="text-[15.5px] font-extrabold text-slate-900 dark:text-white leading-tight truncate">
+                Multiplayer
+              </h3>
+              <p class="text-[12.5px] font-medium text-slate-500 dark:text-slate-400 leading-tight mt-0.5 truncate">
+                Desafie outro aluno
+              </p>
+            </div>
+            <mat-icon class="material-icons !text-[22px] !w-[22px] !h-[22px] !leading-none text-slate-800 dark:text-slate-400 shrink-0">chevron_right</mat-icon>
           </a>
 
           <!-- Histórico -->
-          <a routerLink="/historico"
-            class="flex flex-col items-center justify-center text-center rounded-3xl bg-gradient-to-br from-white to-blue-50/90 dark:from-slate-800 dark:to-blue-950/30 border border-blue-100 dark:border-blue-500/20 border-b-[4px] border-b-blue-200/80 dark:border-b-blue-500/30 px-3 py-4 shadow-md transition-all duration-300 active:scale-[0.98] active:translate-y-1 hover:border-b-[2px] hover:translate-y-[1px] cursor-pointer">
-            <div class="w-12 h-12 rounded-2xl bg-blue-100/80 dark:bg-blue-500/20 border border-blue-200/70 dark:border-blue-500/30 flex items-center justify-center text-blue-600 dark:text-blue-400 mb-2.5">
-              <mat-icon class="material-icons !text-[26px] !leading-none !w-7 !h-7">history</mat-icon>
+          <a
+            routerLink="/historico"
+            class="bg-white dark:bg-slate-900 rounded-[22px] border border-slate-200/75 dark:border-white/5 shadow-[0_4px_16px_rgba(15,23,42,0.04)] dark:shadow-none px-4 py-3.5 flex items-center gap-3.5 transition-all active:scale-[0.985] no-underline cursor-pointer"
+          >
+            <div class="w-12 h-12 rounded-2xl bg-[#e6f0fe] dark:bg-blue-500/20 text-[#1d63ed] dark:text-blue-400 flex items-center justify-center shrink-0">
+              <mat-icon class="material-icons !text-[26px] !w-[26px] !h-[26px] !leading-none">history</mat-icon>
             </div>
-            <h3 class="font-bold text-gray-900 dark:text-white text-base leading-tight">Histórico</h3>
-            <p class="text-xs text-gray-500 dark:text-slate-400 mt-1 leading-tight">Evolução e resultados</p>
-          </a>
-        </div>
-
-        <!-- Outras etapas da sua CNH -->
-        <div class="flex flex-col gap-3 mt-1">
-          <h2 class="px-1 text-[11px] font-bold uppercase tracking-wider text-slate-600 dark:text-slate-400">
-            Outras etapas da sua CNH
-          </h2>
-
-          <!-- Psicotécnico -->
-          <button type="button" (click)="openPsicotecnico()"
-            class="w-full bg-white dark:bg-slate-800 px-4 py-3.5 rounded-3xl flex items-center gap-4 shadow-sm group transition-all duration-300 active:scale-[0.98] active:translate-y-0.5 cursor-pointer border border-gray-200/80 dark:border-white/5 border-b-[3px] border-b-gray-200 dark:border-b-white/10 hover:border-b-[2px] hover:translate-y-[1px] text-left">
-            <div class="w-13 h-13 flex-shrink-0 bg-violet-100/80 dark:bg-violet-500/20 rounded-2xl flex items-center justify-center text-violet-600 dark:text-violet-400">
-              <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9">
-                <circle cx="12" cy="12" r="9" />
-                <circle cx="12" cy="12" r="5.5" />
-                <circle cx="12" cy="12" r="2" />
-              </svg>
-            </div>
-            <div class="flex flex-col flex-1 min-w-0">
-              <h3 class="font-bold text-gray-900 dark:text-white text-lg leading-tight">Psicotécnico</h3>
-              <p class="text-[11px] uppercase font-semibold text-slate-600 dark:text-slate-400 tracking-wide mt-0.5 leading-snug">Treine o exame psicológico</p>
-            </div>
-            <div class="w-10 h-10 bg-gray-100/90 dark:bg-white/5 rounded-full flex items-center justify-center text-slate-600 dark:text-gray-400 shrink-0">
-              <mat-icon class="material-icons !text-lg !leading-none !w-5 !h-5">north_east</mat-icon>
-            </div>
-          </button>
-
-          <!-- Aulas Práticas -->
-          <button type="button" (click)="openAulasPraticas()"
-            class="w-full bg-white dark:bg-slate-800 px-4 py-3.5 rounded-3xl flex items-center gap-4 shadow-sm group transition-all duration-300 active:scale-[0.98] active:translate-y-0.5 cursor-pointer border border-gray-200/80 dark:border-white/5 border-b-[3px] border-b-gray-200 dark:border-b-white/10 hover:border-b-[2px] hover:translate-y-[1px] text-left">
-            <div class="w-13 h-13 flex-shrink-0 bg-emerald-100/75 dark:bg-emerald-500/20 rounded-2xl flex items-center justify-center text-emerald-700 dark:text-emerald-400">
-              <mat-icon class="material-icons !text-[26px] !leading-none !w-7 !h-7">directions_car</mat-icon>
-            </div>
-            <div class="flex flex-col flex-1 min-w-0">
-              <h3 class="font-bold text-gray-900 dark:text-white text-lg leading-tight">Aulas de Direção</h3>
-              <p class="text-[11px] uppercase font-semibold text-slate-600 dark:text-slate-400 tracking-wide mt-0.5 leading-snug">Atendimento em domicílio</p>
-            </div>
-            <div class="w-10 h-10 bg-gray-100/90 dark:bg-white/5 rounded-full flex items-center justify-center text-slate-600 dark:text-gray-400 shrink-0">
-              <mat-icon class="material-icons !text-lg !leading-none !w-5 !h-5">north_east</mat-icon>
-            </div>
-          </button>
-
-          <!-- Exame Prático -->
-          <button type="button" (click)="openExamePratico()"
-            class="w-full bg-white dark:bg-slate-800 px-4 py-3.5 rounded-3xl flex items-center gap-4 shadow-sm group transition-all duration-300 active:scale-[0.98] active:translate-y-0.5 cursor-pointer border border-gray-200/80 dark:border-white/5 border-b-[3px] border-b-gray-200 dark:border-b-white/10 hover:border-b-[2px] hover:translate-y-[1px] text-left">
-            <div class="w-13 h-13 flex-shrink-0 bg-orange-100/80 dark:bg-orange-500/20 rounded-2xl flex items-center justify-center text-orange-700 dark:text-orange-400">
-              <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
-                <circle cx="12" cy="12" r="9" />
-                <circle cx="12" cy="12" r="2" />
-                <path d="M3.5 10.5L10 11.5" />
-                <path d="M20.5 10.5L14 11.5" />
-                <path d="M12 14v7" />
-              </svg>
-            </div>
-            <div class="flex flex-col flex-1 min-w-0">
-              <h3 class="font-bold text-gray-900 dark:text-white text-lg leading-tight">Exame Prático</h3>
-              <p class="text-[11px] uppercase font-semibold text-slate-600 dark:text-slate-400 tracking-wide mt-0.5 leading-snug">Treine a prova de direção</p>
-            </div>
-            <div class="w-10 h-10 bg-gray-100/90 dark:bg-white/5 rounded-full flex items-center justify-center text-slate-600 dark:text-gray-400 shrink-0">
-              <mat-icon class="material-icons !text-lg !leading-none !w-5 !h-5">north_east</mat-icon>
-            </div>
-          </button>
-        </div>
-
-        <!-- Deixar o ranking oculto por enquanto, futuramente vamos reativar, então não excluir o código comentado abaixo -->
-        <!--
-        <a routerLink="/ranking"
-          class="w-full bg-white dark:bg-slate-800 px-4 py-2 rounded-3xl flex items-center gap-4 shadow-md group transition-all duration-300 active:scale-[0.98] active:translate-y-1 cursor-pointer border-b-[4px] border border-gray-100 dark:border-white/5 border-b-gray-200 dark:border-b-white/10 hover:border-b-[2px] hover:translate-y-[1px]">
-          <div class="w-14 h-14 flex-shrink-0 bg-amber-50 dark:bg-amber-500/20 rounded-2xl flex items-center justify-center text-amber-600 dark:text-amber-400 border border-amber-100 dark:border-amber-500/30">
-             <mat-icon class="material-icons !text-3xl !leading-none !w-8 !h-8">emoji_events</mat-icon>
-          </div>
-          <div class="flex flex-col flex-1">
-            <h3 class="font-bold text-gray-900 dark:text-white text-lg">Ranking</h3>
-            <p class="text-[10px] uppercase font-bold text-gray-500 dark:text-slate-400 tracking-wider">Dispute o topo online</p>
-          </div>
-          <div class="w-10 h-10 bg-gray-50 dark:bg-white/5 rounded-full flex items-center justify-center text-gray-400 dark:text-gray-500">
-            <mat-icon class="material-icons !text-xl !leading-none !w-5 !h-5">chevron_right</mat-icon>
-          </div>
-        </a>
-        -->
-
-      </section>
-
-      <!-- Card de apoio -->
-      <!-- Deixar o código comentado abaixo, não remover -->
-      <!-- @if (!isAutoescola()) {
-        <div class="relative flex flex-col gap-4 w-full rounded-3xl border border-indigo-100/50 bg-gradient-to-br from-indigo-50 to-blue-50/50 dark:from-indigo-900/20 dark:to-blue-900/10 p-5 shadow-sm">
-          <div class="flex items-start gap-4">
-            <div class="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-indigo-600 shadow-inner">
-              <mat-icon class="material-icons !text-white !text-2xl !w-6 !h-6 !leading-none flex items-center justify-center shrink-0" style="color: white;">favorite</mat-icon>
-            </div>
-            <div class="min-w-0 flex-1">
-              <h2 class="text-base font-bold leading-tight text-slate-900 dark:text-white text-balance">
-                Apoie nosso projeto!
-              </h2>
-              <p class="mt-1 text-[13px] leading-snug text-slate-600 dark:text-slate-400 text-pretty">
-                Ajude a manter o app gratuito.
+            <div class="flex-1 min-w-0">
+              <h3 class="text-[15.5px] font-extrabold text-slate-900 dark:text-white leading-tight truncate">
+                Histórico
+              </h3>
+              <p class="text-[12.5px] font-medium text-slate-500 dark:text-slate-400 leading-tight mt-0.5 truncate">
+                Sua evolução
               </p>
             </div>
-          </div>
-          <div class="grid gap-3 mt-1" [class.grid-cols-2]="isAndroidOrWeb" [class.grid-cols-1]="!isAndroidOrWeb">
-            <button
-              type="button"
-              (click)="openReview()"
-              class="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-white dark:bg-slate-800 border border-indigo-100 dark:border-white/10 px-3 py-2.5 text-sm font-semibold text-indigo-600 dark:text-indigo-400 transition-all hover:bg-indigo-50 dark:hover:bg-slate-700 shadow-sm active:scale-[0.98]"
-            >
-              <mat-icon class="material-icons !text-lg !w-5 !h-5 !leading-none flex items-center justify-center shrink-0">star</mat-icon>
-              <span>Avaliar</span>
-            </button>
-            @if (isAndroidOrWeb) {
-              <button
-                type="button"
-                (click)="openDonation()"
-                class="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-indigo-600 px-3 py-2.5 text-sm font-semibold text-white transition-all hover:bg-indigo-700 shadow-sm active:scale-[0.98]"
+            <mat-icon class="material-icons !text-[22px] !w-[22px] !h-[22px] !leading-none text-slate-800 dark:text-slate-400 shrink-0">chevron_right</mat-icon>
+          </a>
+        </div>
+
+        <!-- Collapsible Card: Tudo para sua CNH -->
+        <section
+          class="bg-[#e8f2fd] dark:bg-slate-900 rounded-[24px] border border-[#d2e4fa] dark:border-blue-500/20 shadow-[0_4px_16px_rgba(37,99,235,0.06)] dark:shadow-none overflow-hidden transition-colors"
+        >
+          <button
+            type="button"
+            (click)="toggleApps()"
+            [attr.aria-expanded]="appsExpanded()"
+            class="w-full px-4 py-3.5 flex items-center gap-3 text-left cursor-pointer active:bg-blue-100/50 dark:active:bg-slate-800/60 transition-colors"
+          >
+            <!-- Overlapping App Logos Collage -->
+            <div class="relative w-[68px] h-[54px] shrink-0" aria-hidden="true">
+              <div class="absolute left-0 top-1/2 -translate-y-1/2 w-[38px] h-[38px] rounded-[11px] bg-white shadow-sm ring-1 ring-slate-200/80 overflow-hidden flex items-center justify-center p-1">
+                <img
+                  src="assets/loja/psicotecnico-loja.webp"
+                  alt=""
+                  class="w-full h-full object-contain"
+                />
+              </div>
+              <div class="absolute right-0 top-0 w-[30px] h-[30px] rounded-[9px] bg-black shadow-md ring-2 ring-[#e8f2fd] dark:ring-slate-900 overflow-hidden flex items-center justify-center">
+                <img
+                  src="assets/loja/dirigir-loja.webp"
+                  alt=""
+                  class="w-full h-full object-cover"
+                />
+              </div>
+              <div class="absolute right-0 bottom-0 w-[30px] h-[30px] rounded-[9px] bg-[#121619] shadow-md ring-2 ring-[#e8f2fd] dark:ring-slate-900 overflow-hidden flex items-center justify-center">
+                <img
+                  src="assets/loja/exame-pratico-loja.webp"
+                  alt=""
+                  class="w-full h-full object-cover"
+                />
+              </div>
+            </div>
+
+            <div class="w-px h-10 bg-slate-300/75 dark:bg-white/10 shrink-0"></div>
+
+            <div class="flex-1 min-w-0">
+              <h3 class="text-[16.5px] font-extrabold text-slate-950 dark:text-white leading-tight truncate">
+                Tudo para sua CNH
+              </h3>
+              <p class="text-[12.5px] font-medium text-slate-700 dark:text-slate-300 leading-snug mt-0.5">
+                Clique e conheça outros aplicativos.
+              </p>
+            </div>
+
+            <div class="w-9 h-9 rounded-full bg-white dark:bg-slate-800 shadow-sm flex items-center justify-center text-slate-800 dark:text-slate-200 shrink-0">
+              <mat-icon
+                class="material-icons !text-[22px] !w-[22px] !h-[22px] !leading-none transition-transform duration-300"
+                [class.rotate-180]="appsExpanded()"
               >
-                <mat-icon class="material-icons !text-lg !w-5 !h-5 !leading-none flex items-center justify-center shrink-0">volunteer_activism</mat-icon>
-                <span>Doar</span>
-              </button>
-            }
-          </div>
-        </div>
-      } -->
+                keyboard_arrow_down
+              </mat-icon>
+            </div>
+          </button>
 
-      <!-- Quick Tips Card -->
-      <section class="bg-brand-50 dark:bg-slate-800 border border-brand-100 dark:border-white/5 p-5 rounded-3xl relative overflow-hidden mt-2 shadow-sm dark:shadow-lg">
-        <!-- Decoration -->
-        <div class="absolute -right-4 -bottom-6 opacity-10 text-brand-600 dark:text-white">
-          <mat-icon class="material-icons !text-8xl">lightbulb</mat-icon>
-        </div>
-
-        <div class="relative z-10">
-          <div class="flex items-center gap-2 text-brand-600 dark:text-brand-400 mb-2">
-            <mat-icon class="material-icons !text-lg !leading-none !w-5 !h-5">lightbulb</mat-icon>
-            <span class="text-[10px] font-bold uppercase tracking-widest text-brand-800/60 dark:text-slate-400">Dica do Dia</span>
-          </div>
-          <p class="text-sm text-brand-700 dark:text-gray-300 leading-relaxed font-medium">
-            {{ currentTip() }}
-          </p>
-        </div>
-      </section>
-
-      <!-- Discrete Instagram Links -->
-      @if (!isAutoescola()) {
-        <footer class="flex items-center justify-center gap-3 pt-2 pb-2 text-xs text-gray-400 dark:text-slate-500 font-medium">
-          <a
-            href="https://www.instagram.com/dirigiragora/"
-            target="_blank"
-            rel="noopener noreferrer"
-            class="flex items-center gap-1.5 hover:text-rose-500 dark:hover:text-rose-400 transition-colors"
+          <!-- Smooth Collapsible App List -->
+          <div
+            class="grid transition-[grid-template-rows,opacity] duration-300 ease-out"
+            [class.grid-rows-[1fr]]="appsExpanded()"
+            [class.opacity-100]="appsExpanded()"
+            [class.grid-rows-[0fr]]="!appsExpanded()"
+            [class.opacity-0]="!appsExpanded()"
           >
-            <svg class="w-3.5 h-3.5 fill-current shrink-0" viewBox="0 0 24 24">
-              <path d="M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07-3.204 0-3.584-.012-4.849-.07-3.26-.149-4.771-1.699-4.919-4.92-.058-1.265-.07-1.644-.07-4.849 0-3.204.013-3.583.07-4.849.149-3.227 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069zm0-2.163c-3.259 0-3.667.014-4.947.072-4.358.2-6.78 2.618-6.98 6.98-.059 1.281-.073 1.689-.073 4.948 0 3.259.014 3.668.072 4.948.2 4.358 2.618 6.78 6.98 6.98 1.281.058 1.689.072 4.948.072 3.259 0 3.668-.014 4.948-.072 4.354-.2 6.782-2.618 6.979-6.98.059-1.28.073-1.689.073-4.948 0-3.259-.014-3.667-.072-4.947-.196-4.354-2.617-6.78-6.979-6.98-1.281-.059-1.69-.073-4.949-.073zm0 5.838c-3.403 0-6.162 2.759-6.162 6.162s2.759 6.163 6.162 6.163 6.162-2.759 6.162-6.163c0-3.403-2.759-6.162-6.162-6.162zm0 10.162c-2.209 0-4-1.79-4-4 0-2.209 1.791-4 4-4s4 1.791 4 4c0 2.21-1.791 4-4 4zm6.406-11.845c-.796 0-1.441.645-1.441 1.44s.645 1.44 1.441 1.44c.795 0 1.439-.645 1.439-1.44s-.644-1.44-1.439-1.44z"/>
-            </svg>
-            <span>@dirigiragora</span>
-          </a>
-          <span class="text-gray-300 dark:text-slate-700">•</span>
-          <a
-            href="https://www.instagram.com/dirigiragora/"
-            target="_blank"
-            rel="noopener noreferrer"
-            class="hover:text-rose-500 dark:hover:text-rose-400 transition-colors underline decoration-dotted underline-offset-2"
-          >
-            Siga no Instagram
-          </a>
-        </footer>
-      }
+            <div class="overflow-hidden">
+              <div class="px-3.5 pb-3.5 pt-1 flex flex-col gap-2.5 border-t border-[#d2e4fa]/80 dark:border-white/5">
+                @for (app of otherApps; track app.name) {
+                  <button
+                    type="button"
+                    (click)="openAppStore(app)"
+                    class="w-full bg-white dark:bg-slate-800/90 hover:bg-slate-50 dark:hover:bg-slate-800 rounded-2xl border border-slate-200/70 dark:border-white/10 px-3 py-2.5 flex items-center gap-3 text-left shadow-sm active:scale-[0.985] transition-all cursor-pointer"
+                  >
+                    <div
+                      class="w-12 h-12 rounded-xl overflow-hidden shrink-0 flex items-center justify-center"
+                      [class]="app.iconBg"
+                    >
+                      <img
+                        [src]="app.logo"
+                        [alt]="app.name"
+                        class="w-full h-full object-cover"
+                      />
+                    </div>
 
+                    <div class="flex-1 min-w-0">
+                      <h4 class="text-[14px] font-bold text-slate-900 dark:text-white leading-tight truncate">
+                        {{ app.name }}
+                      </h4>
+                      <p class="text-[11.5px] font-medium text-slate-500 dark:text-slate-400 leading-tight mt-0.5 truncate">
+                        {{ app.subtitle }}
+                      </p>
+                    </div>
+
+                    <span class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl bg-emerald-50 dark:bg-emerald-500/15 text-[#087f35] dark:text-emerald-400 text-[11px] font-bold shrink-0">
+                      <span>Abrir</span>
+                      <mat-icon class="material-icons !text-[14px] !w-3.5 !h-3.5 !leading-none">open_in_new</mat-icon>
+                    </span>
+                  </button>
+                }
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Rate App Card -->
+        <button
+          type="button"
+          (click)="openReview()"
+          class="w-full bg-white dark:bg-slate-900 rounded-[24px] border border-slate-200/75 dark:border-white/5 shadow-[0_4px_16px_rgba(15,23,42,0.04)] dark:shadow-none px-4 py-3.5 flex items-center gap-3.5 text-left transition-all active:scale-[0.985] cursor-pointer"
+        >
+          <div class="w-14 h-14 rounded-2xl bg-[#fff6d6] dark:bg-amber-500/15 flex items-center justify-center shrink-0">
+            <mat-icon class="material-icons !text-[34px] !w-[34px] !h-[34px] !leading-none" style="color: #f5b800;">star</mat-icon>
+          </div>
+
+          <div class="flex-1 min-w-0">
+            <h3 class="text-[16.5px] font-extrabold text-slate-950 dark:text-white leading-tight">
+              Avaliar o aplicativo
+            </h3>
+            <p class="text-[12.5px] font-medium text-slate-600 dark:text-slate-400 leading-snug mt-0.5">
+              Sua opinião é muito importante para continuarmos melhorando.
+            </p>
+          </div>
+
+          <mat-icon class="material-icons !text-[24px] !w-6 !h-6 !leading-none text-slate-800 dark:text-slate-400 shrink-0">chevron_right</mat-icon>
+        </button>
+
+      </div>
     </div>
   `
 })
 export class HomeComponent implements OnInit {
-  currentTip = signal<string>('');
-  isAndroidOrWeb = Capacitor.getPlatform() !== 'ios';
-
-  private purchaseService = inject(PurchaseService);
-  private snackBar = inject(MatSnackBar);
   private store = inject(AppStoreService);
   private router = inject(Router);
-  isAutoescola = this.store.isAutoescola;
+
+  readonly goalSimulations = 10;
+  readonly otherApps = OTHER_APPS;
+
+  appsExpanded = signal<boolean>(false);
+  simulations = signal<SimulationResult[]>([]);
+
+  completedCount = computed(() => this.simulations().length);
+
+  goalProgressPercent = computed(() => {
+    const count = this.completedCount();
+    if (count === 0) return 0;
+    return Math.min(100, Math.round((count / this.goalSimulations) * 100));
+  });
+
+  averagePercent = computed(() => {
+    const sims = this.simulations();
+    if (sims.length === 0) return 0;
+    const total = sims.reduce((acc, s) => acc + Math.round((s.score / 30) * 100), 0);
+    return Math.round(total / sims.length);
+  });
+
+  statusSummaryText = computed(() => {
+    const count = this.completedCount();
+    if (count === 0) return 'Nenhum simulado realizado';
+    const approved = this.simulations().filter(s => s.approved).length;
+    return `${approved} ${approved === 1 ? 'aprovação' : 'aprovações'} de ${count}`;
+  });
 
   ngOnInit() {
-    const randomIndex = Math.floor(Math.random() * TIPS.length);
-    this.currentTip.set(TIPS[randomIndex]);
+    this.loadSimulationProgress();
+  }
+
+  private loadSimulationProgress() {
+    try {
+      const raw = localStorage.getItem('onboarding_answers');
+      if (!raw) {
+        this.simulations.set([]);
+        return;
+      }
+      const parsed = JSON.parse(raw) as OnboardingAnswers;
+      this.simulations.set(Array.isArray(parsed?.simulations) ? parsed.simulations : []);
+    } catch {
+      this.simulations.set([]);
+    }
+  }
+
+  toggleApps() {
+    this.appsExpanded.update(v => !v);
   }
 
   openGame(event: Event, destino: 'simulado' | 'duelo') {
@@ -343,66 +434,16 @@ export class HomeComponent implements OnInit {
     }
   }
 
-  async openPsicotecnico() {
-    const url = this.isIosDevice()
-      ? 'https://apps.apple.com/br/app/psicot%C3%A9cnico-cnh-do-brasil/id6837783549'
-      : 'https://play.google.com/store/apps/details?id=br.com.psicotecnico.cnh.brasil&hl=pt_BR';
-
-    await this.openExternalUrl(url);
-  }
-
-  async openAulasPraticas() {
-    const platform = Capacitor.getPlatform();
-    let url = 'https://www.dirigiragora.com.br';
-
-    if (platform === 'ios') {
-      url = 'https://apps.apple.com/br/app/dirigir-agora-cnh-do-brasil/id6801734923';
-    } else if (platform === 'android') {
-      url = 'https://play.google.com/store/apps/details?id=br.com.dirigiragora&hl=pt_BR';
-    }
-
-    await this.openExternalUrl(url);
-  }
-
-  async openExamePratico() {
-    const url = this.isIosDevice()
-      ? 'https://apps.apple.com/br/app/exame-pr%C3%A1tico-cnh-do-brasil/id6835520583'
-      : 'https://play.google.com/store/apps/details?id=br.com.examepratico.app';
-
+  async openAppStore(app: OtherAppItem) {
+    const url = this.isIosDevice() ? app.ios : app.android;
     await this.openExternalUrl(url);
   }
 
   async openReview() {
-    const platform = Capacitor.getPlatform();
-    let url = 'https://play.google.com/store/apps/details?id=br.com.simulado.cnh.brasil';
+    const url = this.isIosDevice()
+      ? 'https://apps.apple.com/us/app/simulado-cnh-do-brasil/id6805708435'
+      : 'https://play.google.com/store/apps/details?id=br.com.simulado.cnh.brasil';
 
-    if (platform === 'ios') {
-      url = 'https://apps.apple.com/us/app/simulado-cnh-do-brasil/id6805708435';
-    } else if (platform === 'android') {
-      url = 'https://play.google.com/store/apps/details?id=br.com.simulado.cnh.brasil';
-    }
-
-    if (Capacitor.isNativePlatform()) {
-      try {
-        await Browser.open({ url });
-      } catch (err) {
-        console.log(err);
-        window.open(url, '_blank');
-      }
-    } else {
-      window.open(url, '_blank');
-    }
-  }
-
-  openDonation() {
-    if (Capacitor.getPlatform() === 'android') {
-      this.purchaseService.donate();
-    } else {
-      this.snackBar.open('A doação está disponível apenas no aplicativo para Android.', 'Fechar', {
-        duration: 4000,
-        panelClass: ['error-snackbar']
-      });
-    }
+    await this.openExternalUrl(url);
   }
 }
-
