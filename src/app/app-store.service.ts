@@ -60,7 +60,7 @@ export class AppStoreService {
   public isIos = computed(() => Capacitor.getPlatform() === 'ios');
 
   public shouldShowPaywallTotal = computed(() => {
-    return !this.isAutoescola() && !this.isIos() && !this.isPaid();
+    return false;
   });
 
   private paywallTotalBypassTarget: 'simulado' | 'duelo' | null = null;

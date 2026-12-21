@@ -13,12 +13,13 @@ import { OnboardingComponent } from './pages/onboarding/onboarding';
 import { PurchaseService } from './purchase.service';
 import { PushService } from './push.service';
 import { Simulado } from './simulado';
+import { VideoPromoModal } from './components/video-promo-modal/video-promo-modal';
 
 @Component({
   changeDetection: ChangeDetectionStrategy.OnPush,
   selector: 'app-root',
   standalone: true,
-  imports: [RouterOutlet, RouterLink, RouterLinkActive, MatIconModule, ConfirmModalComponent, LeadCaptureComponent, OnboardingComponent, EnablePushComponent],
+  imports: [RouterOutlet, RouterLink, RouterLinkActive, MatIconModule, ConfirmModalComponent, LeadCaptureComponent, OnboardingComponent, EnablePushComponent, VideoPromoModal],
   template: `
     @if (!onboardingCompleted()) {
       <div class="fixed inset-0 z-[100] bg-gray-50 dark:bg-slate-900 overflow-y-auto">
@@ -119,6 +120,11 @@ import { Simulado } from './simulado';
             <span>Duelo</span>
           </a>
 
+          <button type="button" (click)="openHowItWorksVideo()" class="flex items-center w-full gap-3 px-4 py-3 min-h-[52px] rounded-2xl text-gray-600 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-slate-800/50 transition-colors group font-medium text-left cursor-pointer">
+            <mat-icon class="material-icons group-hover:text-brand-500 dark:group-hover:text-emerald-400 transition-colors">play_circle</mat-icon>
+            <span>Como funciona</span>
+          </button>
+
           <p class="px-2 text-xs font-semibold text-gray-400 dark:text-slate-500 uppercase tracking-wider mb-2 mt-4">Configurações</p>
 
           <button (click)="toggleTheme()" class="flex items-center w-full gap-3 px-4 py-3 min-h-[52px] rounded-2xl text-gray-600 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-slate-800/50 transition-colors group font-medium text-left">
@@ -204,6 +210,13 @@ import { Simulado } from './simulado';
         (confirmed)="confirmExitApp()"
         (cancelled)="showExitModal.set(false)">
       </app-confirm-modal>
+
+      <app-video-promo-modal
+        [isOpen]="showHowItWorksModal()"
+        [videoId]="'sjbvJyDRvog'"
+        [ctaLabel]="'Fechar e continuar'"
+        (closed)="showHowItWorksModal.set(false)"
+      />
     }
   `
 })
@@ -215,6 +228,7 @@ export class App implements OnInit {
   userPoints = signal<number>(0);
   showResetModal = signal(false);
   showExitModal = signal(false);
+  showHowItWorksModal = signal(false);
 
   userName = signal<string>('Aluno');
   userInitials = signal<string>('AL');
@@ -457,6 +471,11 @@ export class App implements OnInit {
       event.preventDefault();
       this.router.navigate(['/paywall-total'], { queryParams: { destino } });
     }
+  }
+
+  openHowItWorksVideo() {
+    this.closeSidebar();
+    this.showHowItWorksModal.set(true);
   }
 
   toggleTheme() {

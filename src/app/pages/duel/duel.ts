@@ -10,6 +10,7 @@ import { PurchaseService } from '../../purchase.service';
 import { SupportModal } from '../../components/support-modal/support-modal';
 import { PaymentProcessingModal } from '../../components/payment-processing-modal/payment-processing-modal';
 import { PaywallTotalComponent } from '../paywall-total/paywall-total';
+import { VideoPromoModal } from '../../components/video-promo-modal/video-promo-modal';
 
 interface RawAnswer {
   text: string;
@@ -43,7 +44,7 @@ interface GameFloatingPoint {
 @Component({
   selector: 'app-duel',
   standalone: true,
-  imports: [MatIconModule, DecimalPipe, SupportModal, PaymentProcessingModal, PaywallTotalComponent],
+  imports: [MatIconModule, DecimalPipe, SupportModal, PaymentProcessingModal, PaywallTotalComponent, VideoPromoModal],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     @if (shouldRenderPaywallTotal()) {
@@ -55,7 +56,7 @@ interface GameFloatingPoint {
     } @else {
     <div class="min-h-full bg-slate-50 dark:bg-[#020617] text-slate-900 dark:text-white font-sans selection:bg-indigo-500/30 overflow-hidden relative">
       @if (shouldShowPaywall()) {
-        <!-- TELA DE PAGAMENTO / VENDA EXCLUSIVA PARA ALUNOS DE AUTOESCOLA -->
+        <!-- TELA DE PAGAMENTO / VENDA PARA TODOS OS ALUNOS (EXCETO iOS) -->
         <div class="w-full mx-auto min-h-full flex flex-col font-sans animate-fade-in bg-[#f3f9f5] dark:bg-slate-950 px-5 pt-8 pb-10 box-border">
 
           <!-- Cabeçalho: título, descrição e imagem do alvo -->
@@ -144,8 +145,17 @@ interface GameFloatingPoint {
             </p>
           </div>
 
-          <!-- Suporte ao pagamento sutil -->
-          <div class="mt-3 text-center">
+          <!-- Suporte ao pagamento sutil e opção para rever vídeo -->
+          <div class="mt-3 flex items-center justify-center gap-3 text-center">
+            <button
+              type="button"
+              (click)="showVideoModal.set(true)"
+              class="inline-flex items-center gap-1 text-[11px] font-medium text-emerald-700 dark:text-emerald-400 hover:underline underline-offset-2 transition-colors cursor-pointer"
+            >
+              <mat-icon class="material-icons !text-[14px] !w-3.5 !h-3.5 !leading-none">play_circle</mat-icon>
+              <span>Ver vídeo</span>
+            </button>
+            <span class="text-slate-300 dark:text-slate-700 text-[11px]">•</span>
             <button
               type="button"
               (click)="showSupportModal.set(true)"
@@ -178,7 +188,7 @@ interface GameFloatingPoint {
         <div class="px-5 pt-6 pb-24 max-w-2xl mx-auto min-h-full flex flex-col">
 
           <header class="mb-6 text-center relative">
-            @if (isAutoescola() && isPaid()) {
+            @if (isPaid()) {
               <div class="mb-3 inline-flex items-center gap-1.5 bg-emerald-50 dark:bg-emerald-500/15 border border-emerald-200 dark:border-emerald-500/30 text-emerald-700 dark:text-emerald-400 px-3 py-1 rounded-full text-xs font-bold">
                 <mat-icon class="material-icons !text-sm">verified</mat-icon>
                 <span>Acesso Ilimitado Ativo</span>
@@ -586,6 +596,13 @@ interface GameFloatingPoint {
         (restart)="purchaseService.restartApp()"
         (closed)="purchaseService.dismissProcessingModal()"
       />
+
+      <app-video-promo-modal
+        [isOpen]="showVideoModal()"
+        [videoId]="'sjbvJyDRvog'"
+        [ctaLabel]="shouldShowPaywall() ? 'Fechar e continuar' : 'Fechar e começar'"
+        (closed)="showVideoModal.set(false)"
+      />
     </div>
     }
   `,
@@ -716,10 +733,11 @@ export class DuelComponent implements OnInit, OnDestroy {
     // Na web (preview de desenvolvimento), mantém habilitado para visualização/testes.
     return platform === 'android' || platform === 'web';
   });
-  shouldShowPaywall = computed(() => this.isAutoescola() && this.isAndroid() && !this.isPaid());
+  shouldShowPaywall = computed(() => this.isAndroid() && !this.isPaid());
   showPaywallTotal = signal<boolean>(false);
   shouldRenderPaywallTotal = computed(() => this.showPaywallTotal() && this.chatVisibility.shouldShowPaywallTotal());
   showSupportModal = signal<boolean>(false);
+  showVideoModal = signal<boolean>(false);
 
   isStarted = signal<boolean>(false);
   isSearching = signal<boolean>(false);
@@ -807,6 +825,9 @@ export class DuelComponent implements OnInit, OnDestroy {
     if (this.chatVisibility.shouldShowPaywallTotal()) {
       const hasBypass = this.chatVisibility.consumePaywallTotalBypass('duelo');
       this.showPaywallTotal.set(!hasBypass);
+    }
+    if (!this.isPaid()) {
+      this.showVideoModal.set(true);
     }
     this.checkLeadStatus();
   }
