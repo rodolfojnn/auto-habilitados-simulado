@@ -328,6 +328,8 @@ const OTHER_APPS: OtherAppItem[] = [
         </section>
 
         <!-- Rate App Card -->
+        <!-- Deixar o código comentado abaixo, não remover -->
+        <!--
         <button
           type="button"
           (click)="openReview()"
@@ -348,6 +350,7 @@ const OTHER_APPS: OtherAppItem[] = [
 
           <mat-icon class="material-icons !text-[24px] !w-6 !h-6 !leading-none text-slate-800 dark:text-slate-400 shrink-0">chevron_right</mat-icon>
         </button>
+        -->
 
       </div>
     </div>
