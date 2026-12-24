@@ -5,6 +5,7 @@ import { NgxMaskDirective } from 'ngx-mask';
 import { Simulado } from '../../simulado';
 import { AppStoreService } from '../../app-store.service';
 import { PushService } from '../../push.service';
+import { attachInstallReferrerToPayload } from '../../install-referrer';
 
 @Component({
   selector: 'app-lead-capture',
@@ -355,6 +356,7 @@ export class LeadCaptureComponent implements OnInit {
         answers['autoriza_aulas_praticas'] = !!formVal.autoriza_contato_instrutor;
         answers['lead_captured'] = true;
 
+        answers = attachInstallReferrerToPayload(answers);
         localStorage.setItem('onboarding_answers', JSON.stringify(answers));
 
         if (formVal.fone1) {

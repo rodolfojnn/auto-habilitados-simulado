@@ -1,6 +1,7 @@
 
 import { Injectable, signal, computed } from '@angular/core';
 import { Capacitor } from '@capacitor/core';
+import { getStoredInstallReferrer, StoredInstallReferrer } from './install-referrer';
 
 export interface OnboardingData {
   processo_iniciado?: string;
@@ -8,6 +9,7 @@ export interface OnboardingData {
   categorias_interesse?: string[];
   produto_comprado?: string;
   valor_produto?: number | string;
+  install_referrer?: StoredInstallReferrer;
   [key: string]: unknown;
 }
 
@@ -101,6 +103,9 @@ export class AppStoreService {
         }
       }
 
+      const storedReferrer = getStoredInstallReferrer();
+      const referrerField = storedReferrer ? { install_referrer: storedReferrer } : {};
+
       if (data) {
         const parsed = JSON.parse(data);
         const onboardObj = parsed.onboard || {};
@@ -109,13 +114,15 @@ export class AppStoreService {
           processo_iniciado: parsed.processo_iniciado || onboardObj.processo_iniciado || proc,
           metodo_estudo: parsed.metodo_estudo || onboardObj.metodo_estudo || met,
           categorias_interesse: Array.isArray(catInteresse) ? catInteresse : (catInteresse ? [catInteresse] : undefined),
+          ...referrerField,
           ...onboardObj
         });
-      } else if (proc || met || cat) {
+      } else if (proc || met || cat || storedReferrer) {
         this.onboardingData.set({
           processo_iniciado: proc,
           metodo_estudo: met,
-          categorias_interesse: cat
+          categorias_interesse: cat,
+          ...referrerField
         });
       } else {
         this.onboardingData.set(null);

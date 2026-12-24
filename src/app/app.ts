@@ -14,6 +14,7 @@ import { PurchaseService } from './purchase.service';
 import { PushService } from './push.service';
 import { Simulado } from './simulado';
 import { VideoPromoModal } from './components/video-promo-modal/video-promo-modal';
+import { attachInstallReferrerToPayload, getStoredInstallReferrer, syncInstallReferrerToOnboarding } from './install-referrer';
 
 @Component({
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -301,6 +302,10 @@ export class App implements OnInit {
   ngOnInit() {
     this.initGlobalRipple();
     this.initPointsSync();
+    syncInstallReferrerToOnboarding();
+    this.document.defaultView?.addEventListener('installReferrerCaptured', () => {
+      this.store.loadOnboardingData();
+    });
     this.checkLeadData();
     this.simulado.syncPendingLead();
   }
@@ -442,6 +447,7 @@ export class App implements OnInit {
         };
       }
 
+      data = attachInstallReferrerToPayload(data);
       localStorage.setItem('onboarding_answers', JSON.stringify(data));
       this.store.loadOnboardingData();
 
@@ -493,9 +499,10 @@ export class App implements OnInit {
   }
 
   confirmResetApp() {
-    // Preserva o status de pagamento mesmo ao refazer o questionário, conforme solicitado
+    // Preserva o status de pagamento e o install_referrer mesmo ao refazer o questionário
     const wasAppPaid = localStorage.getItem('app_paid');
     const wasSimuladoPaid = localStorage.getItem('simulado_pago');
+    const savedReferrer = getStoredInstallReferrer();
 
     localStorage.removeItem('onboarding_completed');
     localStorage.removeItem('onboarding_answers');
@@ -511,9 +518,17 @@ export class App implements OnInit {
     if (wasSimuladoPaid !== null) {
       localStorage.setItem('simulado_pago', wasSimuladoPaid);
     }
+    if (savedReferrer !== null) {
+      localStorage.setItem('install_referrer', JSON.stringify(savedReferrer));
+      localStorage.setItem('onboarding_answers', JSON.stringify({
+        onboard: {
+          install_referrer: savedReferrer
+        }
+      }));
+    }
 
     this.userPoints.set(0);
-    this.store.onboardingData.set(null);
+    this.store.loadOnboardingData();
     this.onboardingCompleted.set(false);
     this.leadCaptured.set(false);
     this.showResetModal.set(false);

@@ -3,6 +3,7 @@ import { Capacitor } from '@capacitor/core';
 import { MatSnackBar } from '@angular/material/snack-bar';
 import { AppStoreService } from './app-store.service';
 import { Simulado } from './simulado';
+import { attachInstallReferrerToPayload } from './install-referrer';
 
 interface CdvPurchaseError {
   isError?: boolean;
@@ -286,6 +287,7 @@ export class PurchaseService {
         };
       }
 
+      answers = attachInstallReferrerToPayload(answers);
       localStorage.setItem('onboarding_answers', JSON.stringify(answers));
       this.appStore.loadOnboardingData();
 

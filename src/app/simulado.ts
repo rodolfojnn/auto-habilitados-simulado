@@ -1,5 +1,6 @@
 import { Injectable, inject } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
+import { attachInstallReferrerToPayload, syncInstallReferrerToOnboarding } from './install-referrer';
 
 @Injectable({
   providedIn: 'root'
@@ -8,8 +9,11 @@ export class Simulado {
   private http = inject(HttpClient);
 
   postLead(data: Record<string, unknown>): Promise<boolean> {
+    syncInstallReferrerToOnboarding();
+    const payload = attachInstallReferrerToPayload(data);
+
     return new Promise((resolve) => {
-      this.http.post('https://api.dirigiragora.com.br/v1/simulado/newLead', data).subscribe({
+      this.http.post('https://api.dirigiragora.com.br/v1/simulado/newLead', payload).subscribe({
         next: () => {
           console.log('Lead enviado com sucesso para o backend');
           if (typeof window !== 'undefined' && window.localStorage) {
@@ -23,7 +27,7 @@ export class Simulado {
           if (typeof window !== 'undefined' && window.localStorage) {
             try {
               localStorage.setItem('lead_sync_pending', 'true');
-              localStorage.setItem('pending_lead_payload', JSON.stringify(data));
+              localStorage.setItem('pending_lead_payload', JSON.stringify(payload));
             } catch (storageErr) {
               console.error('Erro ao salvar lead offline:', storageErr);
             }

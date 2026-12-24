@@ -1,6 +1,7 @@
 import { Component, ChangeDetectionStrategy, signal, output, computed, inject } from '@angular/core';
 import { MatIconModule } from '@angular/material/icon';
 import { AppStoreService } from '../../app-store.service';
+import { attachInstallReferrerToPayload } from '../../install-referrer';
 
 interface Option {
   value: string;
@@ -414,6 +415,7 @@ export class OnboardingComponent {
           onboarding_completed: true
         };
 
+        data = attachInstallReferrerToPayload(data);
         localStorage.setItem('onboarding_answers', JSON.stringify(data));
         this.store.loadOnboardingData();
       } catch (e) {
