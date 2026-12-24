@@ -331,7 +331,8 @@ export class PurchaseService {
       const target = offer ?? (product.canPurchase ? product : null);
       if (target) {
         try {
-          const orderError = await Promise.resolve(store.order(target));
+          const orderResult = await Promise.resolve(store.order(target));
+          const orderError = orderResult && typeof orderResult === 'object' ? orderResult : undefined;
           if (orderError?.isError && orderError.code !== ErrorCode?.PAYMENT_CANCELLED) {
             this.snackBar.open('Não foi possível iniciar a doação. Tente novamente.', 'Fechar', {
               duration: 4000,
@@ -397,7 +398,8 @@ export class PurchaseService {
       const target = offer ?? (product.canPurchase ? product : null);
       if (target) {
         try {
-          const orderError = await Promise.resolve(store.order(target));
+          const orderResult = await Promise.resolve(store.order(target));
+          const orderError = orderResult && typeof orderResult === 'object' ? orderResult : undefined;
           if (orderError?.isError) {
             this.isProcessingPayment.set(false);
             if (orderError.code !== ErrorCode?.PAYMENT_CANCELLED) {
