@@ -4,6 +4,7 @@ import { MatIconModule } from '@angular/material/icon';
 import { Capacitor } from '@capacitor/core';
 import { Browser } from '@capacitor/browser';
 import { AppStoreService } from '../../app-store.service';
+import { VideoPromoModal } from '../../components/video-promo-modal/video-promo-modal';
 
 interface OtherAppItem {
   name: string;
@@ -52,7 +53,7 @@ const OTHER_APPS: OtherAppItem[] = [
 
 @Component({
   selector: 'app-home',
-  imports: [RouterLink, MatIconModule],
+  imports: [RouterLink, MatIconModule, VideoPromoModal],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <div class="min-h-full bg-[#f4f7f8] dark:bg-slate-950 font-sans">
@@ -327,6 +328,28 @@ const OTHER_APPS: OtherAppItem[] = [
           </div>
         </section>
 
+        <!-- Como funciona Card -->
+        <button
+          type="button"
+          (click)="openHowItWorksVideo()"
+          class="w-full bg-white dark:bg-slate-900 rounded-[24px] border border-slate-200/75 dark:border-white/5 shadow-[0_4px_16px_rgba(15,23,42,0.04)] dark:shadow-none px-4 py-3.5 flex items-center gap-3.5 text-left transition-all active:scale-[0.985] cursor-pointer"
+        >
+          <div class="w-14 h-14 rounded-2xl bg-[#e3f7ea] dark:bg-emerald-500/15 flex items-center justify-center shrink-0">
+            <mat-icon class="material-icons !text-[34px] !w-[34px] !h-[34px] !leading-none text-[#087f35] dark:text-emerald-400">play_circle</mat-icon>
+          </div>
+
+          <div class="flex-1 min-w-0">
+            <h3 class="text-[16.5px] font-extrabold text-slate-950 dark:text-white leading-tight">
+              Como funciona
+            </h3>
+            <p class="text-[12.5px] font-medium text-slate-600 dark:text-slate-400 leading-snug mt-0.5">
+              Assista ao vídeo rápido e entenda o app em 1 minuto.
+            </p>
+          </div>
+
+          <mat-icon class="material-icons !text-[24px] !w-6 !h-6 !leading-none text-slate-800 dark:text-slate-400 shrink-0">chevron_right</mat-icon>
+        </button>
+
         <!-- Rate App Card -->
         <!-- Deixar o código comentado abaixo, não remover -->
         <!--
@@ -354,6 +377,13 @@ const OTHER_APPS: OtherAppItem[] = [
 
       </div>
     </div>
+
+    <app-video-promo-modal
+      [isOpen]="showHowItWorksModal()"
+      [videoId]="'sjbvJyDRvog'"
+      [ctaLabel]="'Fechar e continuar'"
+      (closed)="showHowItWorksModal.set(false)"
+    />
   `
 })
 export class HomeComponent implements OnInit {
@@ -364,6 +394,7 @@ export class HomeComponent implements OnInit {
   readonly otherApps = OTHER_APPS;
 
   appsExpanded = signal<boolean>(false);
+  showHowItWorksModal = signal<boolean>(false);
   simulations = signal<SimulationResult[]>([]);
 
   completedCount = computed(() => this.simulations().length);
@@ -408,6 +439,10 @@ export class HomeComponent implements OnInit {
 
   toggleApps() {
     this.appsExpanded.update(v => !v);
+  }
+
+  openHowItWorksVideo() {
+    this.showHowItWorksModal.set(true);
   }
 
   openGame(event: Event, destino: 'simulado' | 'duelo') {
