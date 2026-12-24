@@ -400,10 +400,17 @@ export class OnboardingComponent {
         delete data['categoria_cnh_interesse'];
         delete data['categoria_pratica'];
 
+        const existingOnboard = (data['onboard'] && typeof data['onboard'] === 'object')
+          ? (data['onboard'] as Record<string, unknown>)
+          : {};
+
         data = {
           ...data,
           ...finalAnswers,
-          onboard: finalAnswers,
+          onboard: {
+            ...existingOnboard,
+            ...finalAnswers
+          },
           onboarding_completed: true
         };
 

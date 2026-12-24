@@ -6,6 +6,8 @@ export interface OnboardingData {
   processo_iniciado?: string;
   metodo_estudo?: string;
   categorias_interesse?: string[];
+  produto_comprado?: string;
+  valor_produto?: number | string;
   [key: string]: unknown;
 }
 

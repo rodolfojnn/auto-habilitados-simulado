@@ -406,7 +406,11 @@ export class App implements OnInit {
       delete data['categoria_cnh_interesse'];
       delete data['categoria_pratica'];
 
+      const existingOnboard = (data['onboard'] && typeof data['onboard'] === 'object')
+        ? (data['onboard'] as Record<string, unknown>)
+        : {};
       const onboardData: Record<string, unknown> = {
+        ...existingOnboard,
         processo_iniciado: answers['processo_iniciado'],
         metodo_estudo: answers['metodo_estudo'],
         categorias_interesse: answers['categorias_interesse']

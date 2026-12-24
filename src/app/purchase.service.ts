@@ -2,6 +2,7 @@ import { Injectable, signal, inject } from '@angular/core';
 import { Capacitor } from '@capacitor/core';
 import { MatSnackBar } from '@angular/material/snack-bar';
 import { AppStoreService } from './app-store.service';
+import { Simulado } from './simulado';
 
 interface CdvPurchaseError {
   isError?: boolean;
@@ -9,20 +10,29 @@ interface CdvPurchaseError {
   message?: string;
 }
 
+interface CdvPurchasePricingPhase {
+  price?: string;
+  priceMicros?: number;
+  currency?: string;
+}
+
 interface CdvPurchaseOffer {
   id?: string;
+  pricingPhases?: CdvPurchasePricingPhase[];
 }
 
 interface CdvPurchaseProduct {
   id: string;
   owned?: boolean;
   canPurchase?: boolean;
+  pricing?: CdvPurchasePricingPhase;
   getOffer(): CdvPurchaseOffer | undefined;
 }
 
 interface CdvPurchaseTransaction {
   id?: string;
   productId?: string;
+  amountMicros?: number;
   products?: { id?: string; productId?: string }[];
   parentReceipt?: {
     items?: { id?: string }[];
@@ -49,8 +59,8 @@ interface CdvPurchaseStore {
   ready(cb: () => void): void;
   initialize(platforms: string[]): Promise<CdvPurchaseError[] | void> | void;
   get(id: string): CdvPurchaseProduct | undefined;
-  order(target: CdvPurchaseOffer | CdvPurchaseProduct): Promise<CdvPurchaseError | undefined>;
-  restorePurchases(): Promise<CdvPurchaseError | undefined>;
+  order(target: CdvPurchaseOffer | CdvPurchaseProduct): Promise<CdvPurchaseError | undefined> | void;
+  restorePurchases(): Promise<CdvPurchaseError | undefined> | void;
 }
 
 interface CdvPurchaseNamespace {
@@ -82,6 +92,8 @@ export class PurchaseService {
 
   private snackBar = inject(MatSnackBar);
   private appStore = inject(AppStoreService);
+  private simulado = inject(Simulado);
+  private isSyncingPurchaseLead = false;
 
   initialize() {
     // Enquanto não houver cobrança ativa no iOS, não inicializa a loja (StoreKit) no iPhone
@@ -173,7 +185,7 @@ export class PurchaseService {
       }
 
       if (isSimulado) {
-        this.markPaidSuccess();
+        this.markPaidSuccess(transaction);
         this.snackBar.open('Pagamento confirmado! Acesso ilimitado ao simulado liberado.', 'Fechar', {
           duration: 5000,
           panelClass: ['brand-snackbar']
@@ -202,11 +214,95 @@ export class PurchaseService {
     store.initialize([platform]);
   }
 
-  private markPaidSuccess() {
+  private markPaidSuccess(transaction?: CdvPurchaseTransaction) {
     this.appStore.setAppPaid(true);
     if (this.isProcessingPayment()) {
       this.paymentConfirmedJustNow.set(true);
       this.isCheckingStatus.set(false);
+    }
+    this.recordPurchaseOnboardAndSync(transaction);
+  }
+
+  private getSimuladoPrice(transaction?: CdvPurchaseTransaction): number | string | undefined {
+    try {
+      if (typeof CdvPurchase !== 'undefined') {
+        const product = CdvPurchase.store.get('valor_simulado');
+        const pricing = product?.pricing ?? product?.getOffer()?.pricingPhases?.[0];
+        if (typeof pricing?.priceMicros === 'number' && pricing.priceMicros > 0) {
+          return Math.round(pricing.priceMicros / 10000) / 100;
+        }
+        if (typeof pricing?.price === 'string' && pricing.price.trim()) {
+          return pricing.price.trim();
+        }
+      }
+      if (typeof transaction?.amountMicros === 'number' && transaction.amountMicros > 0) {
+        return Math.round(transaction.amountMicros / 10000) / 100;
+      }
+    } catch {
+      // ignore pricing extraction errors
+    }
+    return undefined;
+  }
+
+  private recordPurchaseOnboardAndSync(transaction?: CdvPurchaseTransaction) {
+    if (this.isSyncingPurchaseLead) return;
+    if (typeof window === 'undefined' || !window.localStorage) return;
+
+    const productId = 'valor_simulado';
+
+    try {
+      const raw = localStorage.getItem('onboarding_answers');
+      let answers: Record<string, unknown> = {};
+      if (raw) {
+        try {
+          answers = JSON.parse(raw) as Record<string, unknown>;
+        } catch {
+          answers = {};
+        }
+      }
+
+      const existingOnboard = (answers['onboard'] && typeof answers['onboard'] === 'object')
+        ? (answers['onboard'] as Record<string, unknown>)
+        : {};
+
+      // Já registrado no onboard: evita reenvio duplicado em múltiplos callbacks da loja
+      if (existingOnboard['produto_comprado'] === productId) {
+        return;
+      }
+
+      const valorProduto = this.getSimuladoPrice(transaction);
+      const updatedOnboard: Record<string, unknown> = {
+        ...existingOnboard,
+        produto_comprado: productId,
+        ...(valorProduto !== undefined ? { valor_produto: valorProduto } : {})
+      };
+
+      answers['onboard'] = updatedOnboard;
+
+      if (answers['lead_data'] && typeof answers['lead_data'] === 'object') {
+        answers['lead_data'] = {
+          ...(answers['lead_data'] as Record<string, unknown>),
+          onboard: updatedOnboard
+        };
+      }
+
+      localStorage.setItem('onboarding_answers', JSON.stringify(answers));
+      this.appStore.loadOnboardingData();
+
+      // Só envia imediatamente se o aluno já possui lead cadastrado; caso contrário, o LeadCapture enviará com onboard preservado
+      const hasLead = answers['lead_captured'] === true
+        || Boolean((answers['lead_data'] as Record<string, unknown> | undefined)?.['nome']);
+
+      if (!hasLead) {
+        return;
+      }
+
+      this.isSyncingPurchaseLead = true;
+      void this.simulado.postLead(answers).finally(() => {
+        this.isSyncingPurchaseLead = false;
+      });
+    } catch (err) {
+      console.warn('Erro ao anexar compra no onboard:', err);
     }
   }
 
