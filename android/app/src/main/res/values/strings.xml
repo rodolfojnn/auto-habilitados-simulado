@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">Simulado CNH do Brasil</string>
+    <string name="title_activity_main">Simulado CNH do Brasil</string>
+    <string name="package_name">br.com.simulado.cnh.brasil</string>
+    <string name="custom_url_scheme">br.com.simulado.cnh.brasil</string>
+</resources>

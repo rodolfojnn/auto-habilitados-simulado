@@ -1,0 +1,5 @@
+/build/*
+!/build/.npmkeep
+
+# Release build outputs (aab/apk are also ignored by android/.gitignore)
+/release/

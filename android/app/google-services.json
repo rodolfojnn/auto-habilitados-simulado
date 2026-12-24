@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "574645980848",
+    "project_id": "simulado-cnh-do-brasil",
+    "storage_bucket": "simulado-cnh-do-brasil.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:574645980848:android:e0a95646115388bb98f575",
+        "android_client_info": {
+          "package_name": "br.com.simulado.cnh.brasil"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyARAUgt5b7gx2nsInfLcnXal2rOU43qkgo"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
